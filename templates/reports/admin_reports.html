@@ -1,0 +1,292 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Reports & Analytics — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2 align-items-center">
+<a href="{% url 'reports:published_reports_manage' %}" class="btn btn-admin-secondary">
+    <i data-lucide="megaphone" style="width: 16px; height: 16px;"></i>
+    <span>Published Reports</span>
+</a>
+<div class="dropdown">
+    <button class="btn btn-admin-primary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+        <i data-lucide="download" style="width: 16px; height: 16px;"></i>
+        <span>Export Data (CSV)</span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2" aria-labelledby="exportDropdown" style="min-width: 240px; box-shadow: var(--shadow-md);">
+        <li><h6 class="dropdown-header small text-uppercase fw-bold" style="color: var(--navy); font-size: 0.7rem; letter-spacing: 0.05em;">Municipal Datasets</h6></li>
+        <li><a class="dropdown-item small py-2 d-flex align-items-center gap-2" href="{% url 'reports:admin_export_csv' %}?type=projects"><i data-lucide="folder" style="width: 15px; height: 15px; color: var(--admin-mint-accent);"></i>Projects Catalog CSV</a></li>
+        <li><a class="dropdown-item small py-2 d-flex align-items-center gap-2" href="{% url 'reports:admin_export_csv' %}?type=cities"><i data-lucide="building-2" style="width: 15px; height: 15px; color: var(--admin-sky-accent);"></i>Cities Directory CSV</a></li>
+        <li><a class="dropdown-item small py-2 d-flex align-items-center gap-2" href="{% url 'reports:admin_export_csv' %}?type=departments"><i data-lucide="network" style="width: 15px; height: 15px; color: var(--admin-purple-accent);"></i>Departments Overview CSV</a></li>
+        <li><a class="dropdown-item small py-2 d-flex align-items-center gap-2" href="{% url 'reports:admin_export_csv' %}?type=budget"><i data-lucide="coins" style="width: 15px; height: 15px; color: var(--admin-peach-accent);"></i>Municipal Budget CSV</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item small py-2 d-flex align-items-center gap-2" href="{% url 'reports:admin_export_csv' %}?type=users"><i data-lucide="users" style="width: 15px; height: 15px; color: var(--navy);"></i>User Roster CSV</a></li>
+    </ul>
+</div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Filters Toolbar -->
+    <div class="col-12">
+        <div class="admin-card mb-0">
+            <div class="card-body p-3">
+                <form method="get" class="row g-2 align-items-center">
+                    <div class="col-6 col-md-3">
+                        <select name="city" class="form-select">
+                            <option value="">All Municipalities</option>
+                            {% for c in cities %}
+                                <option value="{{ c.id }}" {% if city_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+                            {% for code, label in category_choices %}
+                                <option value="{{ code }}" {% if category_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+                            {% for code, label in status_choices %}
+                                <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <input type="date" name="start_date" value="{{ start_date }}" class="form-control" title="Start Date">
+                    </div>
+                    <div class="col-12 col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-admin-navy flex-grow-1">Apply Filters</button>
+                        {% if city_filter or category_filter or status_filter or start_date or end_date %}
+                            <a href="{% url 'reports:admin_reports' %}" class="btn btn-admin-secondary" title="Reset Filters">
+                                <i data-lucide="x" style="width: 15px; height: 15px;"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- High-Level Metric Aggregations -->
+    <div class="col-6 col-md-3">
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-header">
+                <span class="admin-kpi-label">Total Budget Allocated</span>
+                <div class="admin-kpi-icon kpi-bubble-mint">
+                    <i data-lucide="coins" style="width: 20px; height: 20px;"></i>
+                </div>
+            </div>
+            <div class="admin-kpi-value" style="color: var(--primary-green);">₹{{ total_budget|floatformat:2 }}</div>
+            <div class="admin-kpi-subtext">Across {{ total_projects }} smart initiatives</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-header">
+                <span class="admin-kpi-label">Approval Governance</span>
+                <div class="admin-kpi-icon kpi-bubble-peach">
+                    <i data-lucide="check-circle" style="width: 20px; height: 20px;"></i>
+                </div>
+            </div>
+            <div class="admin-kpi-value" style="color: var(--navy);">{{ approved_projects_count }} Approved</div>
+            <div class="admin-kpi-subtext">{{ pending_projects_count }} Pending | {{ rejected_projects_count }} Rejected</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-header">
+                <span class="admin-kpi-label">Active Jurisdictions</span>
+                <div class="admin-kpi-icon kpi-bubble-sky">
+                    <i data-lucide="building-2" style="width: 20px; height: 20px;"></i>
+                </div>
+            </div>
+            <div class="admin-kpi-value" style="color: var(--admin-sky-accent);">{{ active_cities }} / {{ total_cities }}</div>
+            <div class="admin-kpi-subtext">{{ total_departments }} Operational Divisions</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-header">
+                <span class="admin-kpi-label">Personnel Capacity</span>
+                <div class="admin-kpi-icon kpi-bubble-lavender">
+                    <i data-lucide="users" style="width: 20px; height: 20px;"></i>
+                </div>
+            </div>
+            <div class="admin-kpi-value" style="color: var(--admin-purple-accent);">{{ active_users }} / {{ total_users }}</div>
+            <div class="admin-kpi-subtext">Active urban platform users</div>
+        </div>
+    </div>
+
+    <!-- Project Status Distribution Table -->
+    <div class="col-12 col-lg-6">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="pie-chart" style="width: 18px; height: 18px; color: var(--admin-sky-accent);"></i>
+                    <span>Projects by Lifecycle Status</span>
+                </h3>
+                <span class="badge-admin badge-admin-info font-monospace">Current Metrics</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Status</th>
+                                <th>Project Count</th>
+                                <th class="text-end pe-4">Total Allocated Budget</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in projects_by_status %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <span class="badge-admin badge-admin-neutral font-monospace">{{ row.status }}</span>
+                                    </td>
+                                    <td class="fw-semibold" style="color: var(--navy);">{{ row.count }}</td>
+                                    <td class="text-end pe-4 fw-semibold" style="color: var(--primary-green);">₹{{ row.total_budget|floatformat:2|default:"0.00" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="3" class="text-center py-4 text-muted small">No project records found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Breakdown Table -->
+    <div class="col-12 col-lg-6">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="tag" style="width: 18px; height: 18px; color: var(--admin-purple-accent);"></i>
+                    <span>Projects by Urban Category</span>
+                </h3>
+                <span class="badge-admin badge-admin-purple font-monospace">Domain Breakdown</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Category</th>
+                                <th>Projects</th>
+                                <th class="text-end pe-4">Allocated Budget</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in projects_by_category %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <span class="badge-admin badge-admin-info">{{ row.category }}</span>
+                                    </td>
+                                    <td class="fw-semibold" style="color: var(--navy);">{{ row.count }}</td>
+                                    <td class="text-end pe-4 fw-semibold" style="color: var(--primary-green);">₹{{ row.total_budget|floatformat:2|default:"0.00" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="3" class="text-center py-4 text-muted small">No category distributions recorded.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cities & Departments Summary -->
+    <div class="col-12 col-lg-6">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="building-2" style="width: 18px; height: 18px; color: var(--admin-sky-accent);"></i>
+                    <span>Municipal Jurisdictions Summary</span>
+                </h3>
+                <a href="{% url 'reports:admin_export_csv' %}?type=cities" class="btn btn-admin-secondary btn-admin-sm">
+                    <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+                    <span>Export CSV</span>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">City</th>
+                                <th>State</th>
+                                <th>Departments</th>
+                                <th class="text-end pe-4">Projects</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in cities_summary %}
+                                <tr>
+                                    <td class="ps-4 fw-bold" style="color: var(--navy);">{{ c.name }}</td>
+                                    <td class="text-muted small">{{ c.state }}</td>
+                                    <td><span class="badge-admin badge-admin-neutral">{{ c.dept_count }}</span></td>
+                                    <td class="text-end pe-4 fw-semibold" style="color: var(--navy);">{{ c.proj_count }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="4" class="text-center py-4 text-muted small">No cities recorded.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Departments Summary -->
+    <div class="col-12 col-lg-6">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="network" style="width: 18px; height: 18px; color: var(--admin-mint-accent);"></i>
+                    <span>Department Activity Summary</span>
+                </h3>
+                <a href="{% url 'reports:admin_export_csv' %}?type=departments" class="btn btn-admin-secondary btn-admin-sm">
+                    <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+                    <span>Export CSV</span>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Department</th>
+                                <th>Code</th>
+                                <th>Personnel</th>
+                                <th class="text-end pe-4">Projects</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in departments_summary %}
+                                <tr>
+                                    <td class="ps-4 fw-bold" style="color: var(--navy);">{{ d.name }}</td>
+                                    <td><span class="badge-admin badge-admin-neutral font-monospace">{{ d.code }}</span></td>
+                                    <td><span class="badge-admin badge-admin-info">{{ d.members_count }}</span></td>
+                                    <td class="text-end pe-4 fw-semibold" style="color: var(--navy);">{{ d.proj_count }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="4" class="text-center py-4 text-muted small">No departments recorded.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

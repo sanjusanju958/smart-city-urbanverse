@@ -1,0 +1,277 @@
+/* ==============================================================================
+   UrbanVerse Design System — Base & Tokens
+   Strict Vanilla CSS: CSS Custom Properties, Modern Reset, Typography & Utilities
+   Zero Tailwind, Zero Bootstrap
+   ============================================================================== */
+
+:root {
+  /* Color Palette Tokens */
+  --green: #16A34A;
+  --green-dark: #15803D;
+  --green-light: #22C55E;
+  --lime: #84E03A;
+  --navy: #0B2A5B;
+  --navy-dark: #071A38;
+  --navy-light: #123B7A;
+  --teal: #14E0B4;
+
+  /* Pastel Card Colors */
+  --lavender: #EFE9FF;
+  --lavender-accent: #7C3AED;
+  --sky: #E3F0FF;
+  --sky-accent: #0284C7;
+  --mint: #E3F7EA;
+  --mint-accent: #059669;
+  --peach: #FFF0E0;
+  --peach-accent: #EA580C;
+
+  /* Neutral Surface & Grayscale Tokens */
+  --bg-primary: #FAFCFE;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --border-light: rgba(11, 42, 91, 0.08);
+  --border-glass: rgba(255, 255, 255, 0.5);
+  --text-main: #0B2A5B;
+  --text-body: #475569;
+  --text-muted: #64748B;
+  --text-white: #FFFFFF;
+
+  /* Typography */
+  --font-heading: 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(11, 42, 91, 0.04);
+  --shadow-md: 0 8px 24px rgba(11, 42, 91, 0.08);
+  --shadow-lg: 0 16px 40px rgba(11, 42, 91, 0.12);
+  --shadow-green: 0 8px 24px rgba(22, 163, 74, 0.25);
+  --shadow-hover: 0 20px 45px rgba(11, 42, 91, 0.16);
+
+  /* Transitions */
+  --transition-fast: 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Modern Reset
+   -------------------------------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-primary);
+  color: var(--text-body);
+  line-height: 1.6;
+  overflow-x: hidden;
+  position: relative;
+  min-height: 100vh;
+}
+
+/* --------------------------------------------------------------------------
+   Typography Elements
+   -------------------------------------------------------------------------- */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  color: var(--text-main);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  font-weight: 800;
+}
+
+h2 {
+  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+}
+
+h3 {
+  font-size: clamp(1.3rem, 2vw, 1.6rem);
+}
+
+p {
+  margin-bottom: 1rem;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  outline: none;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Layout Containers & Wrappers
+   -------------------------------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: 1240px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.section {
+  padding-top: 96px;
+  padding-bottom: 96px;
+  position: relative;
+}
+
+/* Section Header Utility */
+.section-header {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 56px auto;
+}
+
+.section-title-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.title-decor-line {
+  display: inline-block;
+  width: 44px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--lime), var(--green));
+  border-radius: var(--radius-pill);
+}
+
+.title-decor-line.right {
+  background: linear-gradient(90deg, var(--green), var(--lime));
+}
+
+.section-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+/* --------------------------------------------------------------------------
+   Reusable Gradient & Utility Classes
+   -------------------------------------------------------------------------- */
+.gradient-text-ai {
+  background: linear-gradient(135deg, var(--green) 0%, var(--lime) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-lg);
+}
+
+/* Floating Top-Right Navigation Pill Button (Auth & Standalone Pages) */
+.btn-top-right-home {
+  position: fixed;
+  top: 24px;
+  right: 28px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--navy);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(11, 42, 91, 0.1);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 4px 16px rgba(11, 42, 91, 0.08);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.btn-top-right-home:hover {
+  background: #FFFFFF;
+  color: var(--green-dark);
+  border-color: rgba(22, 163, 74, 0.35);
+  box-shadow: 0 8px 24px rgba(11, 42, 91, 0.12);
+  transform: translateY(-2px);
+}
+
+.btn-top-right-home i,
+.btn-top-right-home svg {
+  transition: transform var(--transition-fast);
+}
+
+.btn-top-right-home:hover i,
+.btn-top-right-home:hover svg {
+  transform: translateX(-3px);
+}
+
+@media (max-width: 576px) {
+  .btn-top-right-home {
+    top: 16px;
+    right: 16px;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+  }
+}
+
+/* Accessible focus outlines */
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

@@ -1,0 +1,302 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}{{ project.title }} — Project Overview — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2">
+    <a href="{% url 'planning:admin_project_list' %}" class="btn btn-admin-secondary">
+        <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+        <span>All Projects</span>
+    </a>
+    <a href="{% url 'planning:admin_project_edit' project.pk %}" class="btn btn-admin-primary">
+        <i data-lucide="edit-3" style="width: 16px; height: 16px;"></i>
+        <span>Edit Parameters</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Project Header Card -->
+    <div class="col-12">
+        <div class="admin-card">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="admin-kpi-icon kpi-bubble-mint" style="width: 58px; height: 58px;">
+                            <i data-lucide="folder-open" style="width: 28px; height: 28px;"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <h2 class="h4 fw-bold mb-0" style="color: var(--navy); font-family: 'Poppins', sans-serif;">{{ project.title }}</h2>
+                                <span class="badge-admin badge-admin-neutral font-monospace">{{ project.code }}</span>
+                                {% if project.status == 'PENDING_REVIEW' %}
+                                    <span class="badge-admin badge-admin-warning"><i data-lucide="clock" style="width: 12px; height: 12px;"></i> Pending Review</span>
+                                {% elif project.status == 'APPROVED' %}
+                                    <span class="badge-admin badge-admin-success"><i data-lucide="check-circle-2" style="width: 12px; height: 12px;"></i> Approved</span>
+                                {% elif project.status == 'IN_PROGRESS' %}
+                                    <span class="badge-admin badge-admin-info"><i data-lucide="refresh-cw" style="width: 12px; height: 12px;"></i> In Progress</span>
+                                {% elif project.status == 'COMPLETED' %}
+                                    <span class="badge-admin badge-admin-purple"><i data-lucide="award" style="width: 12px; height: 12px;"></i> Completed</span>
+                                {% elif project.status == 'REJECTED' %}
+                                    <span class="badge-admin badge-admin-danger"><i data-lucide="x-circle" style="width: 12px; height: 12px;"></i> Rejected</span>
+                                {% elif project.status == 'ON_HOLD' %}
+                                    <span class="badge-admin badge-admin-neutral"><i data-lucide="pause-circle" style="width: 12px; height: 12px;"></i> On Hold</span>
+                                {% else %}
+                                    <span class="badge-admin badge-admin-neutral">Draft</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-muted small mb-0 d-flex flex-wrap align-items-center gap-2">
+                                <a href="{% url 'core:city_detail' project.city.pk %}" class="text-decoration-none d-inline-flex align-items-center gap-1" style="color: var(--admin-sky-accent); font-weight: 500;">
+                                    <i data-lucide="map-pin" style="width: 13px; height: 13px;"></i>
+                                    <span>{{ project.city.name }}, {{ project.city.state }}</span>
+                                </a>
+                                {% if project.department %}
+                                    <span class="text-muted">|</span>
+                                    <a href="{% url 'core:department_detail' project.department.pk %}" class="text-decoration-none d-inline-flex align-items-center gap-1" style="color: var(--admin-purple-accent); font-weight: 500;">
+                                        <i data-lucide="network" style="width: 13px; height: 13px;"></i>
+                                        <span>{{ project.department.name }}</span>
+                                    </a>
+                                {% endif %}
+                                <span class="text-muted">|</span>
+                                <span class="badge-admin badge-admin-neutral" style="font-size: 0.72rem;">{{ project.get_category_display }}</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <span class="text-muted small d-block">Allocated Budget</span>
+                        <div class="h3 fw-bold mb-0" style="color: var(--navy);">₹{{ project.budget|floatformat:2 }}</div>
+                        <span class="badge-admin badge-admin-info mt-1">
+                            Priority: {{ project.get_priority_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Administrative Review & Approval Decision Console -->
+    <div class="col-12">
+        <div class="admin-card" style="border-left: 4px solid var(--primary-green) !important;">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="shield-check" style="width: 18px; height: 18px; color: var(--primary-green);"></i>
+                    <span>Administrative Lifecycle Review Console</span>
+                </h3>
+                <span class="badge-admin badge-admin-neutral font-monospace">Current: {{ project.status }}</span>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="{% url 'planning:admin_project_review' project.pk %}">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-bold text-dark">Review Decision *</label>
+                            {{ review_form.decision }}
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <label class="form-label small fw-bold text-dark">Administrative Remarks / Justification</label>
+                            {{ review_form.comments }}
+                            <div class="form-text small">Mandatory when rejecting proposals or requesting modifications.</div>
+                        </div>
+                        <div class="col-12 d-flex justify-content-end">
+                            <button type="submit" class="btn btn-admin-primary px-4">
+                                <i data-lucide="check-circle" style="width: 16px; height: 16px;"></i>
+                                <span>Apply Review Decision</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Left Column: Scope, Objectives, Milestones -->
+    <div class="col-12 col-lg-7">
+        <!-- Scope & Description -->
+        <div class="admin-card mb-4">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="file-text" style="width: 18px; height: 18px; color: var(--admin-sky-accent);"></i>
+                    <span>Project Scope & Description</span>
+                </h3>
+            </div>
+            <div class="card-body p-4">
+                <p class="mb-3" style="color: var(--gray-medium); line-height: 1.6;">{{ project.description|linebreaksbr }}</p>
+
+                {% if project.objectives %}
+                    <h6 class="fw-bold small mb-1" style="color: var(--navy); font-family: 'Poppins', sans-serif;">Key Objectives:</h6>
+                    <p class="small mb-3" style="color: var(--gray-medium); line-height: 1.5;">{{ project.objectives|linebreaksbr }}</p>
+                {% endif %}
+
+                {% if project.target_benefits %}
+                    <h6 class="fw-bold small mb-1" style="color: var(--navy); font-family: 'Poppins', sans-serif;">Target Citizen & Sustainability Benefits:</h6>
+                    <p class="small mb-0" style="color: var(--gray-medium); line-height: 1.5;">{{ project.target_benefits|linebreaksbr }}</p>
+                {% endif %}
+
+                {% if project.admin_feedback %}
+                    <div class="alert alert-warning p-3 mt-3 small mb-0 rounded-3">
+                        <strong class="d-block mb-1"><i data-lucide="alert-triangle" style="width: 15px; height: 15px; display: inline-block; vertical-align: middle;" class="me-1"></i>Latest Administrative Feedback:</strong>
+                        {{ project.admin_feedback|linebreaksbr }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Milestones Section -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="check-square" style="width: 18px; height: 18px; color: var(--admin-mint-accent);"></i>
+                    <span>Delivery Milestones ({{ milestones|length }})</span>
+                </h3>
+                <button class="btn btn-admin-navy btn-admin-sm" type="button" data-bs-toggle="collapse" data-bs-target="#addMilestoneCollapse">
+                    <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+                    <span>Add Milestone</span>
+                </button>
+            </div>
+
+            <!-- Add Milestone Collapse -->
+            <div class="collapse border-bottom p-3" id="addMilestoneCollapse" style="background: var(--admin-soft-bg);">
+                <form method="post" action="{% url 'planning:admin_milestone_add' project.pk %}">
+                    {% csrf_token %}
+                    <div class="row g-2">
+                        <div class="col-12 col-md-6">{{ milestone_form.title }}</div>
+                        <div class="col-6 col-md-3">{{ milestone_form.target_date }}</div>
+                        <div class="col-6 col-md-3">
+                            <button type="submit" class="btn btn-admin-primary btn-admin-sm w-100 justify-content-center">Save Milestone</button>
+                        </div>
+                        <div class="col-12">{{ milestone_form.description }}</div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush border-0">
+                    {% for m in milestones %}
+                        <div class="list-group-item p-3 d-flex justify-content-between align-items-center border-bottom border-light">
+                            <div class="d-flex align-items-start gap-3">
+                                <form method="post" action="{% url 'planning:admin_milestone_toggle' project.pk m.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm p-0 border-0 bg-transparent" title="Toggle Completion">
+                                        {% if m.is_completed %}
+                                            <i data-lucide="check-circle-2" style="width: 20px; height: 20px; color: var(--primary-green);"></i>
+                                        {% else %}
+                                            <i data-lucide="circle" style="width: 20px; height: 20px; color: #CBD5E1;"></i>
+                                        {% endif %}
+                                    </button>
+                                </form>
+                                <div>
+                                    <div class="fw-semibold {% if m.is_completed %}text-decoration-line-through text-muted{% else %}text-dark{% endif %} small">
+                                        {{ m.title }}
+                                    </div>
+                                    {% if m.description %}
+                                        <div class="text-muted small" style="font-size: 0.78rem;">{{ m.description }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="d-flex gap-1 justify-content-end mb-1">
+                                    <a href="{% url 'planning:milestone_edit' project.pk m.pk %}" class="btn btn-sm p-0 px-1 border-0 bg-transparent" title="Edit milestone"><i data-lucide="pencil" style="width: 14px; height: 14px;"></i></a>
+                                    <form method="post" action="{% url 'planning:milestone_delete' project.pk m.pk %}" onsubmit="return confirm('Delete this milestone?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm p-0 px-1 border-0 bg-transparent" title="Delete milestone"><i data-lucide="trash-2" style="width: 14px; height: 14px;"></i></button>
+                                    </form>
+                                </div>
+                                {% if m.target_date %}
+                                    <span class="badge-admin badge-admin-neutral font-monospace small">{{ m.target_date|date:"M d, Y" }}</span>
+                                {% endif %}
+                                {% if m.is_completed %}
+                                    <div class="small fw-semibold mt-1" style="font-size: 0.7rem; color: var(--primary-green);">Completed</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="p-4 text-center text-muted small">
+                            <i data-lucide="calendar" style="width: 24px; height: 24px; color: #94A3B8; display: block; margin: 0 auto 6px;"></i>
+                            No delivery milestones added yet. Add key targets to track project execution.
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Meta Details & Lifecycle Audit History -->
+    <div class="col-12 col-lg-5">
+        <!-- Planning Meta Card -->
+        <div class="admin-card mb-4">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="compass" style="width: 18px; height: 18px; color: var(--admin-sky-accent);"></i>
+                    <span>Planning Logistics</span>
+                </h3>
+            </div>
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between py-2 border-bottom border-light small">
+                    <span class="text-muted">Lead Planner:</span>
+                    <span class="fw-semibold text-dark">{% if project.lead_planner %}{{ project.lead_planner.get_full_name|default:project.lead_planner.username }}{% else %}Unassigned{% endif %}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom border-light small">
+                    <span class="text-muted">Created By:</span>
+                    <span class="fw-semibold text-dark">{% if project.created_by %}{{ project.created_by.username }}{% else %}System{% endif %}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom border-light small">
+                    <span class="text-muted">Start Date:</span>
+                    <span class="fw-semibold text-dark">{{ project.start_date|date:"M d, Y"|default:"Not scheduled" }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom border-light small">
+                    <span class="text-muted">Target Completion:</span>
+                    <span class="fw-semibold text-dark">{{ project.end_date|date:"M d, Y"|default:"Not specified" }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom border-light small">
+                    <span class="text-muted">Location / Corridor:</span>
+                    <span class="fw-semibold text-dark">{{ project.location|default:"Jurisdiction-wide" }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 small">
+                    <span class="text-muted">Approved By:</span>
+                    <span class="fw-semibold" style="color: var(--primary-green);">{% if project.approved_by %}{{ project.approved_by.username }}{% else %}Pending Decision{% endif %}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project History Timeline -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="history" style="width: 18px; height: 18px; color: var(--admin-purple-accent);"></i>
+                    <span>Lifecycle Transition History</span>
+                </h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush border-0">
+                    {% for h in history %}
+                        <div class="list-group-item p-3 border-bottom border-light">
+                            <div class="d-flex justify-content-between align-items-baseline mb-1">
+                                <span class="badge-admin badge-admin-info font-monospace">{{ h.action }}</span>
+                                <span class="text-muted small" style="font-size: 0.72rem;">{{ h.timestamp|date:"M d, Y H:i" }}</span>
+                            </div>
+                            <div class="small fw-semibold text-dark">
+                                {% if h.from_status %}{{ h.from_status }} &rarr; {% endif %}{{ h.to_status }}
+                            </div>
+                            {% if h.comments %}
+                                <div class="text-muted small mt-1 fst-italic" style="font-size: 0.78rem;">
+                                    "{{ h.comments }}"
+                                </div>
+                            {% endif %}
+                            <div class="text-muted small mt-1" style="font-size: 0.7rem;">
+                                By {% if h.changed_by %}{{ h.changed_by.username }}{% else %}System{% endif %}
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="p-4 text-center text-muted small">
+                            <i data-lucide="clock" style="width: 24px; height: 24px; color: #94A3B8; display: block; margin: 0 auto 6px;"></i>
+                            No history recorded yet.
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Clean Dataset: {{ dataset.title }} — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'datahub:dataset_detail' dataset.pk %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Cancel & Return
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <!-- Safety & Immutability Notice -->
+        <div class="alert alert-info border-0 shadow-sm d-flex align-items-center gap-3 p-3 rounded-3 mb-3">
+            <i class="bi bi-shield-lock-fill fs-2 text-info"></i>
+            <div>
+                <strong class="d-block text-dark">Non-Destructive Cleaning Guarantee</strong>
+                <span class="small text-secondary">
+                    Your original uploaded dataset file (<code>{{ dataset.original_filename }}</code>) is preserved immutably. Cleaning generates a new versioned copy (<code>v{{ dataset.versions.count|add:1 }}</code>) without altering raw data records.
+                </span>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-stars text-success me-2"></i>Configure Data Cleaning Operations: {{ dataset.title }}
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-4 p-3 bg-light rounded-3 border">
+                        <h6 class="fw-bold small text-dark mb-2">1. Deduplication</h6>
+                        <div class="form-check">
+                            {{ form.drop_duplicates }}
+                            <label class="form-check-label small text-secondary" for="{{ form.drop_duplicates.id_for_label }}">
+                                <strong>Remove Duplicate Rows:</strong> Automatically detect and drop rows where all column values are identical.
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 p-3 bg-light rounded-3 border">
+                        <h6 class="fw-bold small text-dark mb-2">2. Missing Value Resolution Strategy</h6>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary">{{ form.missing_strategy.label }}</label>
+                            {{ form.missing_strategy }}
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold text-secondary">{{ form.fill_method.label }}</label>
+                            {{ form.fill_method }}
+                            <div class="form-text small text-muted">
+                                For numerical columns, computes chosen statistic across available non-null data. Categorical columns are imputed with "Unknown".
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <a href="{% url 'datahub:dataset_detail' dataset.pk %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                        <button type="submit" class="btn btn-success btn-sm px-4">
+                            <i class="bi bi-check2-circle me-1"></i>Execute Cleaning & Create Version
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

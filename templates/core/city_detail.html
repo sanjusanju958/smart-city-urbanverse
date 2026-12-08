@@ -1,0 +1,210 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}{{ city.name }} — City Profile — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex align-items-center gap-2">
+    <a href="{% url 'core:city_list' %}" class="btn btn-admin-secondary">
+        <i data-lucide="arrow-left" style="width: 17px; height: 17px;"></i>
+        <span>All Cities</span>
+    </a>
+    <a href="{% url 'core:city_edit' city.pk %}" class="btn btn-admin-primary">
+        <i data-lucide="edit-3" style="width: 17px; height: 17px;"></i>
+        <span>Edit City</span>
+    </a>
+    <form method="post" action="{% url 'core:city_toggle_status' city.pk %}" class="d-inline" onsubmit="return confirm('Toggle operational status for {{ city.name }}?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-admin-sm {% if city.is_active %}btn-admin-outline text-danger{% else %}btn-admin-outline text-success{% endif %}">
+            <i data-lucide="{% if city.is_active %}power{% else %}check{% endif %}" style="width: 14px; height: 14px;"></i>
+            <span>{% if city.is_active %}Deactivate{% else %}Activate{% endif %}</span>
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- City Profile Header Card -->
+    <div class="col-12">
+        <div class="admin-card">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="admin-kpi-bubble kpi-bubble-sky" style="width: 52px; height: 52px; font-size: 1.5rem;">
+                            <i data-lucide="building-2" style="width: 28px; height: 28px;"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <h2 class="h3 fw-bold mb-0 text-dark">{{ city.name }}</h2>
+                                <span class="badge-admin badge-admin-purple">
+                                    {{ city.get_development_status_display }}
+                                </span>
+                                {% if city.is_active %}
+                                    <span class="badge-admin badge-admin-success">
+                                        <span class="admin-status-dot"></span>
+                                        <span>Active Jurisdiction</span>
+                                    </span>
+                                {% else %}
+                                    <span class="badge-admin badge-admin-danger">Deactivated</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-muted small mb-0 d-flex align-items-center gap-1">
+                                <i data-lucide="map-pin" style="width: 14px; height: 14px;"></i>
+                                <span>{{ city.state }}, {{ city.country }}</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 Quick Metric Cards -->
+    <div class="col-6 col-md-3">
+        <div class="admin-kpi-card">
+            <div>
+                <span class="admin-kpi-label">Population</span>
+                <div class="admin-kpi-number">{{ city.population }}</div>
+                <div class="admin-kpi-subtext">Registered citizens</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="admin-kpi-card">
+            <div>
+                <span class="admin-kpi-label">Surface Area</span>
+                <div class="admin-kpi-number">{{ city.geographic_area|floatformat:2 }}</div>
+                <div class="admin-kpi-subtext">Square kilometers</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="admin-kpi-card">
+            <div>
+                <span class="admin-kpi-label">Departments</span>
+                <div class="admin-kpi-number" style="color: var(--admin-sky-accent);">{{ city.departments_count }}</div>
+                <div class="admin-kpi-subtext">Executing divisions</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="admin-kpi-card">
+            <div>
+                <span class="admin-kpi-label">Urban Projects</span>
+                <div class="admin-kpi-number" style="color: var(--admin-green);">{{ city.projects_count }}</div>
+                <div class="admin-kpi-subtext">Civic initiatives</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Description & Overview -->
+    <div class="col-12 col-lg-8">
+        <div class="admin-card mb-4">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="file-text" style="width: 18px; height: 18px; color: var(--admin-navy);"></i>
+                    <span>Municipal Overview &amp; Master Plan</span>
+                </h3>
+            </div>
+            <div class="admin-card-body p-4">
+                <p class="text-secondary mb-0" style="line-height: 1.7;">
+                    {{ city.description|default:"No extended municipal description provided for this jurisdiction."|linebreaksbr }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Associated Projects Table -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="folder-kanban" style="width: 18px; height: 18px; color: var(--admin-green);"></i>
+                    <span>Projects in {{ city.name }}</span>
+                </h3>
+                <a href="{% url 'planning:admin_project_create' %}" class="btn btn-admin-primary" style="padding: 4px 14px !important; font-size: 0.8rem;">
+                    <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+                    <span>New Project</span>
+                </a>
+            </div>
+            <div class="admin-card-body p-0">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Project Title</th>
+                                <th>Department</th>
+                                <th>Status</th>
+                                <th>Budget</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for proj in projects %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold" style="color: var(--admin-navy);">{{ proj.title }}</div>
+                                        <span class="text-muted small font-monospace">{{ proj.code }}</span>
+                                    </td>
+                                    <td>{{ proj.department.name|default:"Unassigned" }}</td>
+                                    <td>
+                                        <span class="badge-admin badge-admin-info">{{ proj.get_status_display }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-semibold text-dark">₹{{ proj.budget|floatformat:2 }}</span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a href="{% url 'planning:admin_project_detail' proj.pk %}" class="btn btn-admin-secondary" style="padding: 4px 12px !important; font-size: 0.78rem;">
+                                            View
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted small">
+                                        No projects currently registered in this city jurisdiction.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Sidebar: Departments in this City -->
+    <div class="col-12 col-lg-4">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="network" style="width: 18px; height: 18px; color: var(--admin-mint-accent);"></i>
+                    <span>Active Departments</span>
+                </h3>
+                <a href="{% url 'core:department_create' %}" class="btn btn-admin-secondary" style="padding: 4px 10px !important; font-size: 0.75rem;" title="Add Department">
+                    <i data-lucide="plus" style="width: 13px; height: 13px;"></i>
+                </a>
+            </div>
+            <div class="admin-card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for dept in departments %}
+                        <a href="{% url 'core:department_detail' dept.pk %}" class="list-group-item list-group-item-action p-3 d-flex justify-content-between align-items-center" style="border-color: var(--admin-border-light);">
+                            <div>
+                                <div class="fw-bold small" style="color: var(--admin-navy);">{{ dept.name }}</div>
+                                <span class="text-muted small font-monospace">{{ dept.code }}</span>
+                            </div>
+                            <i data-lucide="chevron-right" style="width: 16px; height: 16px; color: #94A3B8;"></i>
+                        </a>
+                    {% empty %}
+                        <div class="text-center text-muted p-4 small">
+                            No dedicated departments assigned to this city jurisdiction yet.
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

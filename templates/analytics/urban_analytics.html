@@ -1,0 +1,232 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Urban Analytics Engine — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2">
+    <a href="{% url 'analytics:visualization' %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-pie-chart me-1"></i>Chart Builder
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Domain Selector Tabs -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-3">
+                <div class="d-flex flex-wrap gap-2">
+                    {% for d_val, d_label in domains %}
+                        <a href="?domain={{ d_val }}{% if selected_dataset %}&dataset_id={{ selected_dataset.id }}{% endif %}"
+                           class="btn btn-sm {% if domain == d_val %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                            {{ d_label }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parameter Configuration Bar -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-3">
+                <form method="get" class="row g-2 align-items-center">
+                    <input type="hidden" name="domain" value="{{ domain }}">
+                    <div class="col-12 col-md-6">
+                        <select name="dataset_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">Select Ingested Dataset...</option>
+                            {% for d in datasets %}
+                                <option value="{{ d.id }}" {% if selected_dataset and selected_dataset.id == d.id %}selected{% endif %}>
+                                    {{ d.title }} ({{ d.get_category_display }} - {{ d.row_count }} rows)
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <select name="city_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">Jurisdiction (All Cities)</option>
+                            {% for c in cities %}
+                                <option value="{{ c.id }}" {% if city_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}, {{ c.state }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-2">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-play-fill me-1"></i>Compute
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% if error_message %}
+    <div class="col-12">
+        <div class="alert alert-warning border-0 shadow-sm p-3 rounded-3 mb-0">
+            <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>{{ error_message }}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if analytics_result %}
+    <!-- Analytics Calculations & KPIs -->
+    <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-calculator text-primary me-2"></i>Computed Domain Indicators
+                </h5>
+                <span class="badge bg-success-subtle text-success border font-monospace small">Live Pandas Run</span>
+            </div>
+            <div class="card-body p-3">
+                <div class="list-group list-group-flush mb-3">
+                    {% for key, val in analytics_result.metrics.items %}
+                    <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center small">
+                        <span class="text-secondary fw-semibold">{{ key|title }}:</span>
+                        <span class="fw-bold text-dark font-monospace">{{ val }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Form to Save & Publish Run -->
+                <form method="post" class="p-3 bg-light rounded-3 border">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_run">
+                    <h6 class="fw-bold small text-dark mb-2">Record Analysis Run & Extract Insights</h6>
+                    <div class="mb-2">
+                        <input type="text" name="run_title" class="form-control form-control-sm"
+                               value="{{ selected_dataset.title }} - {{ domain|title }} Run" required>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input type="checkbox" name="is_published" class="form-check-input" id="checkPub" checked>
+                        <label class="form-check-label small text-secondary" for="checkPub">
+                            Publish to Public Viewer Analytics Portal
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                        <i class="bi bi-bookmark-check me-1"></i>Save Execution & Synthesize AI Insights
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Visualization Canvas -->
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-graph-up text-primary me-2"></i>{{ analytics_result.chart_data.title }}
+                </h5>
+                <span class="badge bg-light text-muted border small font-monospace">Chart.js</span>
+            </div>
+            <div class="card-body p-4 d-flex align-items-center justify-content-center" style="min-height: 350px;">
+                <canvas id="analyticsChart" style="max-height: 320px; width: 100%;"></canvas>
+            </div>
+        </div>
+    </div>
+    {% elif not error_message %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm text-center py-5">
+            <div class="card-body">
+                <i class="bi bi-cpu fs-1 text-secondary opacity-50 d-block mb-2"></i>
+                <h6 class="fw-bold text-dark mb-1">Select Dataset to Compute Domain Analytics</h6>
+                <p class="small text-muted mb-0">Choose an ingested municipal dataset from the dropdown above to compute mathematical indicators and Chart.js telemetry.</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Historical Analytics Runs -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-clock-history text-secondary me-2"></i>Recent Analytics Executions
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr class="small text-muted">
+                                <th>Analysis Run Title</th>
+                                <th>Domain</th>
+                                <th>Source Dataset</th>
+                                <th>City</th>
+                                <th class="text-center">Public Status</th>
+                                <th>Timestamp</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for run in recent_runs %}
+                            <tr class="small">
+                                <td class="fw-semibold text-dark">{{ run.title }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ run.get_domain_display }}</span></td>
+                                <td>{{ run.dataset.title }}</td>
+                                <td>{{ run.city.name|default:"Universal" }}</td>
+                                <td class="text-center">
+                                    {% if run.is_published %}
+                                        <span class="badge bg-success-subtle text-success border">Published</span>
+                                    {% else %}
+                                        <span class="badge bg-light text-muted border">Internal</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted">{{ run.created_at|date:"M d, Y H:i" }}</td>
+                                <td class="text-end">
+                                    <form method="post" action="{% url 'analytics:toggle_run_publish' run.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" class="btn btn-outline-primary btn-sm py-0 px-2">
+                                            {% if run.is_published %}Withdraw{% else %}Publish{% endif %}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-3 text-muted small">No analytics runs saved yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const chartCtx = document.getElementById('analyticsChart');
+    if (chartCtx) {
+        const chartData = JSON.parse('{{ chart_json|escapejs }}');
+        if (chartData && chartData.labels) {
+            new Chart(chartCtx, {
+                type: chartData.type || 'bar',
+                data: {
+                    labels: chartData.labels,
+                    datasets: chartData.datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: (chartData.type === 'pie' || chartData.type === 'doughnut') ? {} : {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+    }
+});
+</script>
+{% endblock %}
+

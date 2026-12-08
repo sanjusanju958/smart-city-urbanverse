@@ -1,0 +1,52 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}{{ module_title }} — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'accounts:role_redirect' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm text-center p-4 p-md-5">
+            <div class="mb-4">
+                <div class="auth-icon-circle mx-auto bg-primary-subtle text-primary mb-3">
+                    <i class="bi bi-tools fs-2"></i>
+                </div>
+                <div class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace px-3 py-1 mb-2">
+                    Scheduled for {{ target_phase }}
+                </div>
+                <h1 class="h3 fw-bold text-dark mb-2">{{ module_title }}</h1>
+                <p class="text-muted small mx-auto" style="max-width: 540px;">
+                    {{ description }}
+                </p>
+            </div>
+
+            <div class="alert alert-light border small text-start mx-auto w-100 mb-4" style="max-width: 540px;">
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Module Identifier:</span>
+                    <span class="font-monospace text-dark fw-semibold">{{ module_slug }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Access Scope:</span>
+                    <span class="font-monospace text-uppercase text-dark">{{ role_slug }} Domain</span>
+                </div>
+                <div class="d-flex justify-content-between py-1">
+                    <span class="text-muted">Status:</span>
+                    <span class="text-info fw-semibold"><i class="bi bi-clock-history me-1"></i>Shell Wired & Access Controlled</span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2">
+                <a href="{% url 'accounts:role_redirect' %}" class="btn btn-primary btn-sm px-4">
+                    <i class="bi bi-speedometer2 me-1"></i>Return to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

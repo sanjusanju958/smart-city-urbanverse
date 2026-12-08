@@ -1,0 +1,594 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}AI Engine Monitoring — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex align-items-center gap-2">
+    {% if is_key_configured %}
+        <span class="badge-admin badge-admin-success px-3 py-2">
+            <i data-lucide="key" style="width: 14px; height: 14px;"></i>
+            <span>Groq API: Connected ({{ active_model }})</span>
+        </span>
+    {% else %}
+        <span class="badge-admin badge-admin-warning px-3 py-2">
+            <i data-lucide="alert-triangle" style="width: 14px; height: 14px;"></i>
+            <span>Groq API: Awaiting Key in .env</span>
+        </span>
+    {% endif %}
+    <span class="badge-admin badge-admin-info px-3 py-2">
+        <i data-lucide="activity" style="width: 14px; height: 14px;"></i>
+        <span>Telemetry: Active</span>
+    </span>
+    <a href="#apiKeyConfigCard" class="btn btn-sm btn-admin-primary d-inline-flex align-items-center gap-2 px-3 py-2">
+        <i data-lucide="settings" style="width: 14px; height: 14px;"></i>
+        <span>Configure API Key</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Hero Banner (Landing Page Palette) -->
+    <div class="col-12">
+        <div class="admin-hero-banner">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="admin-kpi-icon kpi-bubble-lavender" style="width: 58px; height: 58px; background: rgba(255,255,255,0.2); color: #FFFFFF;">
+                        <i data-lucide="cpu" style="width: 28px; height: 28px;"></i>
+                    </div>
+                    <div>
+                        <h2 class="admin-hero-title h5 fw-bold mb-1" style="color: #FFFFFF !important;">AI Engine Telemetry & Infrastructure Gateway</h2>
+                        <p class="admin-hero-subtitle small mb-0" style="color: rgba(255, 255, 255, 0.9) !important;">
+                            Tracking token consumption, prompt latency, error rates, and multi-role generative AI invocations powered by Groq LPU inference.
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <span class="badge-admin" style="background: rgba(255,255,255,0.2); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.3);">
+                        <i data-lucide="zap" style="width: 14px; height: 14px;"></i>
+                        <span>Groq Cloud LPU Engine</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 Telemetry KPI Metric Cards -->
+    <div class="col-6 col-md-3">
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-header">
+                <span class="admin-kpi-label">Total AI Requests</span>
+                <div class="admin-kpi-icon kpi-bubble-sky">
+                    <i data-lucide="message-square" style="width: 20px; height: 20px;"></i>
+                </div>
+            </div>
+            <div class="admin-kpi-value">{{ total_requests }}</div>
+            <div class="admin-kpi-subtext">Lifecycle interactions logged</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-header">
+                <span class="admin-kpi-label">Success Reliability</span>
+                <div class="admin-kpi-icon kpi-bubble-mint">
+                    <i data-lucide="check-circle-2" style="width: 20px; height: 20px;"></i>
+                </div>
+            </div>
+            <div class="admin-kpi-value" style="color: var(--primary-green);">{{ success_rate }}%</div>
+            <div class="admin-kpi-subtext">Failure rate: {{ failure_rate }}%</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-header">
+                <span class="admin-kpi-label">Total Tokens</span>
+                <div class="admin-kpi-icon kpi-bubble-lavender">
+                    <i data-lucide="layers" style="width: 20px; height: 20px;"></i>
+                </div>
+            </div>
+            <div class="admin-kpi-value" style="color: var(--admin-purple-accent);">{{ total_tokens }}</div>
+            <div class="admin-kpi-subtext">Prompt & completion volume</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-header">
+                <span class="admin-kpi-label">Average Latency</span>
+                <div class="admin-kpi-icon kpi-bubble-peach">
+                    <i data-lucide="gauge" style="width: 20px; height: 20px;"></i>
+                </div>
+            </div>
+            <div class="admin-kpi-value" style="color: var(--admin-peach-accent);">{{ avg_latency }} ms</div>
+            <div class="admin-kpi-subtext">Groq LPUs inference speed</div>
+        </div>
+    </div>
+
+    <!-- Usage by Module & Role -->
+    <div class="col-12 col-lg-6">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="pie-chart" style="width: 18px; height: 18px; color: var(--admin-sky-accent);"></i>
+                    <span>Requests by Subsystem Module</span>
+                </h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Module Name</th>
+                                <th class="text-end pe-4">Invocations</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in requests_by_module %}
+                            <tr>
+                                <td class="ps-4 fw-semibold" style="color: var(--navy);">{{ m.module }}</td>
+                                <td class="text-end pe-4"><span class="badge-admin badge-admin-info">{{ m.count }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="2" class="text-center text-muted py-4 small">No module activity recorded.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="users" style="width: 18px; height: 18px; color: var(--admin-purple-accent);"></i>
+                    <span>Requests by User Role</span>
+                </h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Role</th>
+                                <th class="text-end pe-4">Invocations</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in requests_by_role %}
+                            <tr>
+                                <td class="ps-4 fw-semibold" style="color: var(--navy);">{{ r.user_role|default:"Unassigned" }}</td>
+                                <td class="text-end pe-4"><span class="badge-admin badge-admin-purple">{{ r.count }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="2" class="text-center text-muted py-4 small">No role activity recorded.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Groq API Key & Model Configuration Card -->
+    <div class="col-12" id="apiKeyConfigCard">
+        <div class="admin-card mb-0 shadow-sm border">
+            <div class="admin-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="admin-kpi-icon kpi-bubble-lavender" style="width: 44px; height: 44px;">
+                        <i data-lucide="key" style="width: 20px; height: 20px;"></i>
+                    </div>
+                    <div>
+                        <h3 class="admin-card-title mb-0">Groq API Key & Model Configuration</h3>
+                        <p class="small text-muted mb-0">Update, validate, and activate your Groq AI credentials without restarting the server.</p>
+                    </div>
+                </div>
+                <div>
+                    {% if is_key_configured %}
+                        <span class="badge-admin badge-admin-success px-3 py-2">
+                            <i data-lucide="check-circle" style="width: 13px; height: 13px;"></i>
+                            <span>Key Configured & Active</span>
+                        </span>
+                    {% else %}
+                        <span class="badge-admin badge-admin-warning px-3 py-2">
+                            <i data-lucide="alert-circle" style="width: 13px; height: 13px;"></i>
+                            <span>Key Missing or Inactive</span>
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <!-- Current Configuration Info Banner -->
+                <div class="row g-3 mb-4 p-3 rounded align-items-center" style="background: var(--light-surface, #F8FAFC); border: 1px solid var(--border-color, #E2E8F0);">
+                    <div class="col-12 col-md-5">
+                        <div class="small text-muted mb-1">Current Masked API Key</div>
+                        <div class="fw-bold font-monospace text-dark">
+                            {% if key_info.masked_key %}
+                                <span>{{ key_info.masked_key }}</span>
+                            {% else %}
+                                <span class="text-danger small">No API key configured in .env</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="small text-muted mb-1">Active Inference Model</div>
+                        <div class="fw-bold font-monospace" style="color: var(--primary-green, #10B981);">
+                            {{ active_model }}
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-3 d-flex align-items-center justify-content-md-end">
+                        <button type="button" id="btnTestActiveKey" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2">
+                            <i data-lucide="zap" style="width: 14px; height: 14px;"></i>
+                            <span>Test Connection</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AJAX Feedback Alert Box -->
+                <div id="apiKeyAjaxAlert" class="alert d-none mb-3" role="alert"></div>
+
+                <!-- Update Form -->
+                <form method="POST" action="{% url 'ai_engine:admin_update_api_key' %}" id="updateApiKeyForm">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-12 col-lg-7">
+                            <label for="newApiKeyInput" class="form-label fw-semibold small text-muted">
+                                New Groq API Key
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i data-lucide="shield-check" style="width: 16px; height: 16px;"></i></span>
+                                <input type="password" class="form-control font-monospace" id="newApiKeyInput" name="api_key" placeholder="Paste your Groq API key here..." required autocomplete="off">
+                                <button class="btn btn-outline-secondary" type="button" id="toggleKeyVisibility" title="Show/Hide Key">
+                                    <i data-lucide="eye" id="toggleKeyIcon" style="width: 16px; height: 16px;"></i>
+                                </button>
+                            </div>
+                            <div class="form-text small">
+                                Need an API key? Generate a free key instantly at
+                                <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="fw-semibold">console.groq.com/keys</a>.
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-5">
+                            <label for="modelSelectInput" class="form-label fw-semibold small text-muted">
+                                Default LLM Model
+                            </label>
+                            <select class="form-select font-monospace" id="modelSelectInput" name="model">
+                                {% for m in recommended_models %}
+                                    <option value="{{ m.id }}" {% if m.id == active_model %}selected{% endif %}>
+                                        {{ m.name }} ({{ m.badge }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text small">
+                                Used across Planner Assistant, Analyst Insights, and Civic Recommendations.
+                            </div>
+                        </div>
+
+                        <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-3 pt-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="verifyLiveCheckbox" name="verify_live" checked>
+                                <label class="form-check-label small" for="verifyLiveCheckbox">
+                                    Verify credentials with Groq Cloud before saving
+                                </label>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" id="btnTestNewKey" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                                    <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i>
+                                    <span>Verify Key First</span>
+                                </button>
+                                <button type="submit" class="btn btn-admin-primary d-inline-flex align-items-center gap-2">
+                                    <i data-lucide="save" style="width: 14px; height: 14px;"></i>
+                                    <span>Save & Apply Key</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Proposed Groq Model Configuration Registry -->
+    <div class="col-12">
+        <div class="admin-card mb-0">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="cpu" style="width: 18px; height: 18px; color: var(--primary-green);"></i>
+                    <span>Groq LLM Pipeline Registry Configuration</span>
+                </h3>
+                <span class="badge-admin badge-admin-neutral font-monospace">Provider: Groq LPU</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Target Model</th>
+                                <th>Context Window</th>
+                                <th>Primary Smart City Capability</th>
+                                <th>Phase Milestone</th>
+                                <th class="text-end pe-4">Pipeline Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in configured_models %}
+                                <tr>
+                                    <td class="ps-4 fw-bold font-monospace" style="color: var(--navy);">
+                                        {{ m.name }}
+                                    </td>
+                                    <td><span class="badge-admin badge-admin-neutral font-monospace">{{ m.context_window }}</span></td>
+                                    <td class="small" style="color: var(--gray-medium);">{{ m.primary_use }}</td>
+                                    <td><span class="badge-admin badge-admin-info">{{ m.staged_phase }}</span></td>
+                                    <td class="text-end pe-4">
+                                        {% if "Active" in m.status %}
+                                            <span class="badge-admin badge-admin-success">
+                                                <i data-lucide="check-circle-2" style="width: 12px; height: 12px;"></i>
+                                                {{ m.status }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge-admin badge-admin-warning">
+                                                <i data-lucide="clock" style="width: 12px; height: 12px;"></i>
+                                                {{ m.status }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="col-12">
+        <div class="admin-card mb-0">
+            <div class="card-body p-3">
+                <form method="get" class="row g-2 align-items-center">
+                    <div class="col-12 col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i data-lucide="search" style="width: 16px; height: 16px;"></i></span>
+                            <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search prompt preview, module, model, user...">
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+                            {% for code, label in status_choices %}
+                                <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <select name="module" class="form-select">
+                            <option value="">All Modules</option>
+                            {% for mod in modules_list %}
+                                <option value="{{ mod }}" {% if module_filter == mod %}selected{% endif %}>{{ mod }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <select name="role" class="form-select">
+                            <option value="">All Roles</option>
+                            {% for r in roles_list %}
+                                <option value="{{ r }}" {% if role_filter == r %}selected{% endif %}>{{ r }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2 d-flex gap-1 justify-content-end">
+                        <button type="submit" class="btn btn-admin-navy flex-grow-1">Filter</button>
+                        {% if search_query or status_filter or module_filter or role_filter %}
+                            <a href="{% url 'ai_engine:admin_monitoring' %}" class="btn btn-admin-secondary" title="Reset Filters">
+                                <i data-lucide="x" style="width: 15px; height: 15px;"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Telemetry Log Table -->
+    <div class="col-12">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="history" style="width: 18px; height: 18px; color: var(--admin-purple-accent);"></i>
+                    <span>AI Execution & Telemetry History Log</span>
+                </h3>
+                <span class="badge-admin badge-admin-info font-monospace">Audited Requests</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Timestamp</th>
+                                <th>Subsystem / Module</th>
+                                <th>Role</th>
+                                <th>Model</th>
+                                <th>Tokens</th>
+                                <th>Latency</th>
+                                <th>User</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Prompt Sample</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for it in interactions %}
+                                <tr>
+                                    <td class="ps-4 text-muted font-monospace small">{{ it.created_at|date:"Y-m-d H:i" }}</td>
+                                    <td><span class="badge-admin badge-admin-neutral font-monospace">{{ it.module }}</span></td>
+                                    <td><span class="badge-admin badge-admin-info">{{ it.user_role|default:"—" }}</span></td>
+                                    <td class="font-monospace fw-semibold" style="color: var(--navy);">{{ it.model_name }}</td>
+                                    <td class="fw-semibold">{{ it.total_tokens }}</td>
+                                    <td>{{ it.response_time_ms }} ms</td>
+                                    <td>
+                                        <span class="d-inline-flex align-items-center gap-1 small">
+                                            <i data-lucide="user" style="width: 13px; height: 13px; color: var(--gray-medium);"></i>
+                                            {{ it.user.username|default:"Anonymous" }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if it.status == 'SUCCESS' %}
+                                            <span class="badge-admin badge-admin-success"><i data-lucide="check-circle-2" style="width: 12px; height: 12px;"></i> Success</span>
+                                        {% elif it.status == 'FAILED' %}
+                                            <span class="badge-admin badge-admin-danger" title="{{ it.error_message }}"><i data-lucide="alert-octagon" style="width: 12px; height: 12px;"></i> Failed</span>
+                                        {% else %}
+                                            <span class="badge-admin badge-admin-warning"><i data-lucide="clock" style="width: 12px; height: 12px;"></i> Staged</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-4 text-muted text-truncate small" style="max-width: 220px;" title="{{ it.prompt_preview }}">
+                                        {{ it.prompt_preview|default:"No preview" }}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="9" class="text-center py-5 text-muted">
+                                        <div class="admin-kpi-icon kpi-bubble-lavender mx-auto mb-3" style="width: 52px; height: 52px;">
+                                            <i data-lucide="cpu" style="width: 26px; height: 26px;"></i>
+                                        </div>
+                                        <h5 class="fw-bold mb-1" style="color: var(--navy); font-family: 'Poppins', sans-serif;">No AI interaction logs recorded yet</h5>
+                                        <p class="small text-muted mb-0">AI telemetry logs will stream here automatically as modules invoke inference endpoints.</p>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                    <div class="admin-pagination">
+                        <span class="small text-muted">
+                            Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                        <ul class="pagination pagination-sm mb-0">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&status={{ status_filter }}&module={{ module_filter }}&role={{ role_filter }}">&laquo; Previous</a>
+                                </li>
+                            {% endif %}
+                            <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&status={{ status_filter }}&module={{ module_filter }}&role={{ role_filter }}">Next &raquo;</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // 1. Password Visibility Toggle
+    const toggleBtn = document.getElementById("toggleKeyVisibility");
+    const keyInput = document.getElementById("newApiKeyInput");
+    const toggleIcon = document.getElementById("toggleKeyIcon");
+
+    if (toggleBtn && keyInput) {
+        toggleBtn.addEventListener("click", function() {
+            const isPassword = keyInput.getAttribute("type") === "password";
+            keyInput.setAttribute("type", isPassword ? "text" : "password");
+            if (toggleIcon) {
+                toggleIcon.setAttribute("data-lucide", isPassword ? "eye-off" : "eye");
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }
+        });
+    }
+
+    // Helper for displaying AJAX alert messages
+    const alertBox = document.getElementById("apiKeyAjaxAlert");
+    function showAlert(message, isSuccess) {
+        if (!alertBox) return;
+        alertBox.className = "alert " + (isSuccess ? "alert-success" : "alert-danger") + " mb-3";
+        alertBox.innerHTML = `<strong>${isSuccess ? "Success:" : "Notice:"}</strong> ${message}`;
+        alertBox.classList.remove("d-none");
+    }
+
+    const csrfToken = "{{ csrf_token }}";
+    const testUrl = "{% url 'ai_engine:admin_test_api_key' %}";
+
+    // 2. Test Currently Active Key
+    const btnTestActive = document.getElementById("btnTestActiveKey");
+    if (btnTestActive) {
+        btnTestActive.addEventListener("click", function() {
+            const originalHtml = btnTestActive.innerHTML;
+            btnTestActive.disabled = true;
+            btnTestActive.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Testing...';
+
+            const formData = new FormData();
+            formData.append("csrfmiddlewaretoken", csrfToken);
+
+            fetch(testUrl, {
+                method: "POST",
+                body: formData,
+            })
+            .then(res => res.json())
+            .then(data => {
+                showAlert(data.message, data.success);
+            })
+            .catch(err => {
+                showAlert("Network request to server failed: " + err, false);
+            })
+            .finally(() => {
+                btnTestActive.disabled = false;
+                btnTestActive.innerHTML = originalHtml;
+                if (window.lucide) window.lucide.createIcons();
+            });
+        });
+    }
+
+    // 3. Test Newly Typed Key
+    const btnTestNew = document.getElementById("btnTestNewKey");
+    if (btnTestNew) {
+        btnTestNew.addEventListener("click", function() {
+            const typedKey = keyInput ? keyInput.value.trim() : "";
+            if (!typedKey) {
+                showAlert("Please enter or paste an API key first to verify it.", false);
+                if (keyInput) keyInput.focus();
+                return;
+            }
+
+            const originalHtml = btnTestNew.innerHTML;
+            btnTestNew.disabled = true;
+            btnTestNew.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Verifying...';
+
+            const formData = new FormData();
+            formData.append("csrfmiddlewaretoken", csrfToken);
+            formData.append("api_key", typedKey);
+
+            fetch(testUrl, {
+                method: "POST",
+                body: formData,
+            })
+            .then(res => res.json())
+            .then(data => {
+                showAlert(data.message, data.success);
+            })
+            .catch(err => {
+                showAlert("Verification failed: " + err, false);
+            })
+            .finally(() => {
+                btnTestNew.disabled = false;
+                btnTestNew.innerHTML = originalHtml;
+                if (window.lucide) window.lucide.createIcons();
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

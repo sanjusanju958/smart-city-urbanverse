@@ -1,0 +1,115 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Manage Published Reports — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'reports:published_report_create' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-circle me-1"></i>Publish Report
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-3">
+                <form method="get" class="row g-2 align-items-end">
+                    <div class="col-12 col-md-5">
+                        <label class="form-label small fw-semibold text-secondary mb-1" for="category">Category</label>
+                        <select name="category" id="category" class="form-select form-select-sm">
+                            <option value="">All Categories</option>
+                            {% for value, label in categories %}
+                                <option value="{{ value }}" {% if category_filter == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label small fw-semibold text-secondary mb-1" for="visibility">Visibility</label>
+                        <select name="visibility" id="visibility" class="form-select form-select-sm">
+                            <option value="">Public &amp; Private</option>
+                            <option value="public" {% if visibility == "public" %}selected{% endif %}>Public only</option>
+                            <option value="private" {% if visibility == "private" %}selected{% endif %}>Private only</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm flex-fill">Filter</button>
+                        <a href="{% url 'reports:published_reports_manage' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-journal-richtext text-primary me-2"></i>Published Reports
+                    <span class="badge bg-light text-muted border ms-2">{{ reports|length }}</span>
+                </h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Municipality</th>
+                            <th>Published By</th>
+                            <th>Visibility</th>
+                            <th>Created</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in reports %}
+                        <tr>
+                            <td class="fw-semibold text-dark">{{ report.title }}</td>
+                            <td>{{ report.get_report_category_display }}</td>
+                            <td>{{ report.city.name|default:"Cross-Municipal" }}</td>
+                            <td>{{ report.published_by.username }}</td>
+                            <td>
+                                {% if report.is_public %}
+                                    <span class="badge bg-success-subtle text-success border">Public</span>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary border">Private</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ report.created_at|date:"M d, Y" }}</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    {% if report.file %}
+                                    <a href="{% url 'reports:published_report_download' report.pk %}" class="btn btn-outline-secondary btn-sm py-0 px-2" title="Download file">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                    {% endif %}
+                                    <form method="post" action="{% url 'reports:published_report_toggle' report.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-primary btn-sm py-0 px-2">
+                                            {% if report.is_public %}Unpublish{% else %}Make Public{% endif %}
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{% url 'reports:published_report_delete' report.pk %}" class="d-inline" onsubmit="return confirm('Delete this report permanently?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-5">
+                                No reports published yet.
+                                <a href="{% url 'reports:published_report_create' %}">Publish the first report</a>.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

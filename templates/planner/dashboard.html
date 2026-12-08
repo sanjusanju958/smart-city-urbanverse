@@ -1,0 +1,479 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Government Planner Dashboard — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2">
+    <a href="{% url 'planning:planner_city_proposal_create' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i>New Development Proposal
+    </a>
+    <a href="{% url 'planning:planner_my_projects' %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-kanban me-1"></i>My Projects
+    </a>
+    <a href="{% url 'reports:planner_reports' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-file-earmark-bar-graph me-1"></i>Portfolio Reports
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Welcome Banner -->
+    <div class="col-12">
+        <div class="admin-hero-banner">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="admin-kpi-icon" style="width: 54px; height: 54px; min-width: 54px; background: rgba(255,255,255,0.18); color: #FFFFFF; border-radius: var(--admin-radius-md);">
+                        <i data-lucide="map-pin" style="width: 26px; height: 26px;"></i>
+                    </div>
+                    <div>
+                        <h2 class="admin-hero-title h4 fw-bold mb-1" style="color: #FFFFFF !important;">Urban Planning Workspace</h2>
+                        <p class="admin-hero-subtitle small mb-0" style="color: rgba(255, 255, 255, 0.9) !important;">
+                            Planner: <strong>{{ user.get_full_name|default:user.username }}</strong> &bull; Municipal smart city planning, zoning proposals, and capital works telemetry.
+                        </p>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge-admin" style="background: rgba(255,255,255,0.2); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.3);">
+                        <i data-lucide="user-check" style="width: 14px; height: 14px;"></i>
+                        <span>Government Planner</span>
+                    </span>
+                    <a href="{% url 'planning:planner_city_planning' %}" class="btn btn-admin-primary btn-sm d-inline-flex align-items-center gap-1">
+                        <i data-lucide="building-2" style="width: 15px; height: 15px;"></i>
+                        <span>Explore Cities</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8 Mandatory Metric KPI Summary Cards (Scoped to Planner) -->
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-semibold">My Total Projects</span>
+                    <div class="p-2 bg-primary-subtle text-primary rounded-circle small">
+                        <i class="bi bi-folder-fill"></i>
+                    </div>
+                </div>
+                <div class="h3 fw-bold text-dark mb-0">{{ my_total_projects }}</div>
+                <div class="small text-muted mt-1">
+                    <a href="{% url 'planning:planner_my_projects' %}" class="text-decoration-none small text-primary">View portfolio &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-semibold">Draft Proposals</span>
+                    <div class="p-2 bg-secondary-subtle text-secondary rounded-circle small">
+                        <i class="bi bi-file-earmark-text"></i>
+                    </div>
+                </div>
+                <div class="h3 fw-bold text-secondary mb-0">{{ my_draft_projects }}</div>
+                <div class="small text-muted mt-1">
+                    <a href="{% url 'planning:planner_my_projects' %}?tab=drafts" class="text-decoration-none small text-secondary">Private drafts &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100 border-start border-warning border-4">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-semibold">Pending Review</span>
+                    <div class="p-2 bg-warning-subtle text-warning rounded-circle small">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                </div>
+                <div class="h3 fw-bold text-warning mb-0">{{ my_pending_review }}</div>
+                <div class="small text-muted mt-1">
+                    <a href="{% url 'planning:planner_my_projects' %}?tab=pending" class="text-decoration-none small text-warning fw-semibold">Under review &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100 border-start border-success border-4">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-semibold">Approved Projects</span>
+                    <div class="p-2 bg-success-subtle text-success rounded-circle small">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                </div>
+                <div class="h3 fw-bold text-success mb-0">{{ my_approved }}</div>
+                <div class="small text-muted mt-1">
+                    <a href="{% url 'planning:planner_my_projects' %}?tab=approved" class="text-decoration-none small text-success">Approved catalog &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100 border-start border-primary border-4">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-semibold">In Progress</span>
+                    <div class="p-2 bg-primary-subtle text-primary rounded-circle small">
+                        <i class="bi bi-gear-fill"></i>
+                    </div>
+                </div>
+                <div class="h3 fw-bold text-primary mb-0">{{ my_in_progress }}</div>
+                <div class="small text-muted mt-1">
+                    <a href="{% url 'planning:planner_my_projects' %}?tab=in_progress" class="text-decoration-none small text-primary">Active civil works &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100 border-start border-info border-4">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-semibold">Completed</span>
+                    <div class="p-2 bg-info-subtle text-info rounded-circle small">
+                        <i class="bi bi-award-fill"></i>
+                    </div>
+                </div>
+                <div class="h3 fw-bold text-info mb-0">{{ my_completed }}</div>
+                <div class="small text-muted mt-1">
+                    <a href="{% url 'planning:planner_my_projects' %}?tab=completed" class="text-decoration-none small text-info">Completed archive &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100 border-start border-danger border-4">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-semibold">Returned / Rejected</span>
+                    <div class="p-2 bg-danger-subtle text-danger rounded-circle small">
+                        <i class="bi bi-x-circle-fill"></i>
+                    </div>
+                </div>
+                <div class="h3 fw-bold text-danger mb-0">{{ my_rejected }}</div>
+                <div class="small text-muted mt-1">
+                    <a href="{% url 'planning:planner_my_projects' %}?tab=rejected" class="text-decoration-none small text-danger">Action required &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100 border-start border-secondary border-4">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-semibold">On Hold</span>
+                    <div class="p-2 bg-secondary-subtle text-secondary rounded-circle small">
+                        <i class="bi bi-pause-circle-fill"></i>
+                    </div>
+                </div>
+                <div class="h3 fw-bold text-secondary mb-0">{{ my_on_hold }}</div>
+                <div class="small text-muted mt-1">
+                    <a href="{% url 'planning:planner_my_projects' %}?tab=on_hold" class="text-decoration-none small text-secondary">Paused initiatives &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Visualization & Projects by City -->
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-pie-chart-fill text-primary me-2"></i>My Project Status Distribution
+                </h5>
+                <span class="badge bg-light text-muted border small font-monospace">Personal Scope</span>
+            </div>
+            <div class="card-body p-4 d-flex align-items-center justify-content-center" style="min-height: 260px;">
+                {% if my_total_projects > 0 %}
+                    <canvas id="plannerStatusChart" style="max-height: 240px;"></canvas>
+                {% else %}
+                    <div class="text-center text-muted p-4">
+                        <i class="bi bi-pie-chart fs-1 text-secondary opacity-50 d-block mb-2"></i>
+                        <p class="mb-1 fw-semibold">No planning projects yet</p>
+                        <span class="small">Initiate your first city proposal to view lifecycle telemetry.</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-buildings-fill text-info me-2"></i>My Projects by City Jurisdiction
+                </h5>
+                <a href="{% url 'planning:planner_city_planning' %}" class="btn btn-outline-secondary btn-sm">All Cities</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for row in projects_by_city %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-geo-alt-fill text-primary"></i>
+                                <span class="fw-semibold text-dark">{{ row.city__name }}</span>
+                            </div>
+                            <span class="badge bg-primary-subtle text-primary">{{ row.count }} initiatives</span>
+                        </div>
+                    {% empty %}
+                        <div class="p-4 text-center text-muted small">
+                            No city-specific projects recorded yet.
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Administrative Feedback & Action Required -->
+    {% if feedback_projects %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm border-start border-warning border-4">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Administrative Feedback & Revisions Needed
+                </h5>
+                <span class="badge bg-warning-subtle text-warning">Action Required</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for p in feedback_projects %}
+                        <div class="list-group-item p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="fw-bold text-dark">
+                                    <a href="{% url 'planning:planner_project_detail' p.pk %}" class="text-decoration-none text-dark">
+                                        {{ p.title }}
+                                    </a>
+                                    <span class="badge bg-light text-muted border font-monospace ms-1">{{ p.code }}</span>
+                                </div>
+                                <span class="badge bg-{{ p.status|lower }}-subtle text-dark border">{{ p.get_status_display }}</span>
+                            </div>
+                            <div class="alert alert-light border small mb-2 p-2 text-secondary">
+                                <strong class="text-dark"><i class="bi bi-chat-left-quote me-1"></i>Admin Feedback:</strong>
+                                {{ p.admin_feedback|linebreaksbr }}
+                            </div>
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="{% url 'planning:planner_project_detail' p.pk %}" class="btn btn-outline-secondary btn-sm py-1">View Details</a>
+                                {% if p.status == 'DRAFT' or p.status == 'REJECTED' %}
+                                    <a href="{% url 'planning:planner_project_edit' p.pk %}" class="btn btn-primary btn-sm py-1">
+                                        <i class="bi bi-pencil me-1"></i>Edit & Resubmit
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Upcoming Delivery Milestones -->
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-calendar-check text-success me-2"></i>Upcoming Project Milestones
+                </h5>
+                <span class="badge bg-light text-muted border small">Target Dates</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for m in upcoming_milestones %}
+                        <div class="list-group-item p-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold text-dark small">{{ m.title }}</div>
+                                <span class="text-muted small" style="font-size: 0.75rem;">
+                                    Project: <a href="{% url 'planning:planner_project_detail' m.project.pk %}" class="text-decoration-none text-muted">{{ m.project.title }}</a>
+                                </span>
+                            </div>
+                            <div class="text-end">
+                                {% if m.target_date %}
+                                    <span class="badge bg-light text-muted border small">{{ m.target_date|date:"M d, Y" }}</span>
+                                {% else %}
+                                    <span class="badge bg-light text-muted border small">TBD</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="p-4 text-center text-muted small">
+                            No upcoming milestones recorded. Define delivery targets in your projects.
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent In-App Notifications -->
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-bell-fill text-primary me-2"></i>Recent Notifications
+                </h5>
+                <a href="{% url 'core:notifications' %}" class="btn btn-outline-secondary btn-sm">All Notifications</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for notif in recent_notifications %}
+                        <div class="list-group-item p-3 d-flex align-items-start gap-2 {% if not notif.is_read %}bg-light-subtle{% endif %}">
+                            <div class="p-2 rounded-circle bg-{{ notif.notification_type }}-subtle text-{{ notif.notification_type }} small">
+                                <i class="bi bi-info-circle-fill"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-baseline mb-1">
+                                    <strong class="small text-dark">{{ notif.title }}</strong>
+                                    <span class="text-muted small" style="font-size: 0.7rem;">{{ notif.created_at|timesince }} ago</span>
+                                </div>
+                                <p class="mb-0 text-muted small" style="font-size: 0.78rem;">{{ notif.message }}</p>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="p-4 text-center text-muted small">
+                            No notifications at this time.
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Project Activity -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-clock-history text-primary me-2"></i>My Recent Project Activity
+                </h5>
+                <a href="{% url 'planning:planner_my_projects' %}" class="btn btn-outline-secondary btn-sm">Full Portfolio</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Project Title</th>
+                                <th>City</th>
+                                <th>Category</th>
+                                <th>Budget</th>
+                                <th>Progress</th>
+                                <th>Status</th>
+                                <th class="text-end pe-3">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in recent_projects %}
+                                <tr>
+                                    <td class="ps-3">
+                                        <div class="fw-bold text-dark">{{ p.title }}</div>
+                                        <span class="text-muted small font-monospace">{{ p.code }}</span>
+                                    </td>
+                                    <td>{{ p.city.name }}</td>
+                                    <td><span class="badge bg-light text-dark border">{{ p.get_category_display }}</span></td>
+                                    <td>₹{{ p.budget|floatformat:2 }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2" style="width: 120px;">
+                                            <div class="progress flex-grow-1" style="height: 6px;">
+                                                <div class="progress-bar bg-success" style="width: {{ p.progress_percentage }}%;"></div>
+                                            </div>
+                                            <span class="small text-muted">{{ p.progress_percentage }}%</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if p.status == 'DRAFT' %}
+                                            <span class="badge bg-light text-dark border">Draft</span>
+                                        {% elif p.status == 'PENDING_REVIEW' %}
+                                            <span class="badge bg-warning text-dark">Pending Review</span>
+                                        {% elif p.status == 'APPROVED' %}
+                                            <span class="badge bg-success-subtle text-success">Approved</span>
+                                        {% elif p.status == 'IN_PROGRESS' %}
+                                            <span class="badge bg-primary-subtle text-primary">In Progress</span>
+                                        {% elif p.status == 'COMPLETED' %}
+                                            <span class="badge bg-info-subtle text-info">Completed</span>
+                                        {% elif p.status == 'REJECTED' %}
+                                            <span class="badge bg-danger-subtle text-danger">Rejected</span>
+                                        {% elif p.status == 'ON_HOLD' %}
+                                            <span class="badge bg-secondary">On Hold</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <a href="{% url 'planning:planner_project_detail' p.pk %}" class="btn btn-outline-secondary btn-sm">
+                                            <i class="bi bi-eye me-1"></i>View
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-5 text-muted small">
+                                        You haven't authored any development proposals yet.
+                                        <div class="mt-2">
+                                            <a href="{% url 'planning:planner_city_proposal_create' %}" class="btn btn-primary btn-sm">
+                                                Initiate First Proposal
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const statusCtx = document.getElementById('plannerStatusChart');
+    if (statusCtx) {
+        const statusLabels = JSON.parse('{{ status_labels_json|escapejs }}');
+        const statusValues = JSON.parse('{{ status_values_json|escapejs }}');
+
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusValues,
+                    backgroundColor: [
+                        '#6c757d', // Draft
+                        '#ffc107', // Pending
+                        '#198754', // Approved
+                        '#0d6efd', // In Progress
+                        '#0dcaf0', // Completed
+                        '#dc3545', // Rejected
+                        '#fd7e14'  // On Hold
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { boxWidth: 12, font: { size: 11 } }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

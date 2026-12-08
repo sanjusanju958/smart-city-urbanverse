@@ -1,0 +1,272 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Project Management — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'planning:admin_project_create' %}" class="btn btn-admin-primary">
+    <i data-lucide="plus-circle" style="width: 17px; height: 17px;"></i>
+    <span>Create New Project</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Subnavigation Tabs for Project Overview (7 Dedicated Views) -->
+    <div class="col-12">
+        <div class="admin-card mb-0">
+            <div class="card-body p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <ul class="nav admin-nav-pills flex-grow-1">
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_tab == 'all' %}active{% endif %}" href="{% url 'planning:admin_project_list' %}?tab=all">
+                            <span>All Projects</span>
+                            <span class="badge-admin badge-admin-neutral ms-1">{{ tab_counts.all }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_tab == 'pending' %}active{% endif %}" href="{% url 'planning:admin_project_list' %}?tab=pending">
+                            <span>Pending Approval</span>
+                            {% if tab_counts.pending > 0 %}
+                                <span class="badge-admin badge-admin-warning ms-1">{{ tab_counts.pending }}</span>
+                            {% else %}
+                                <span class="badge-admin badge-admin-neutral ms-1">0</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_tab == 'approved' %}active{% endif %}" href="{% url 'planning:admin_project_list' %}?tab=approved">
+                            <span>Approved</span>
+                            <span class="badge-admin badge-admin-success ms-1">{{ tab_counts.approved }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_tab == 'in_progress' %}active{% endif %}" href="{% url 'planning:admin_project_list' %}?tab=in_progress">
+                            <span>In Progress</span>
+                            <span class="badge-admin badge-admin-info ms-1">{{ tab_counts.in_progress }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_tab == 'completed' %}active{% endif %}" href="{% url 'planning:admin_project_list' %}?tab=completed">
+                            <span>Completed</span>
+                            <span class="badge-admin badge-admin-purple ms-1">{{ tab_counts.completed }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_tab == 'rejected_on_hold' %}active{% endif %}" href="{% url 'planning:admin_project_list' %}?tab=rejected_on_hold">
+                            <span>Rejected / On Hold</span>
+                            <span class="badge-admin badge-admin-danger ms-1">{{ tab_counts.rejected_on_hold }}</span>
+                        </a>
+                    </li>
+                </ul>
+                <div>
+                    <a href="{% url 'planning:admin_project_create' %}" class="btn btn-admin-navy btn-admin-sm">
+                        <i data-lucide="plus" style="width: 15px; height: 15px;"></i>
+                        <span>Create Project</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters & Search Toolbar -->
+    <div class="col-12">
+        <div class="admin-card mb-0">
+            <div class="card-body p-3">
+                <form method="get" class="row g-2 align-items-center">
+                    <input type="hidden" name="tab" value="{{ active_tab }}">
+
+                    <div class="col-12 col-md-3">
+                        <div class="input-group">
+                            <span class="input-group-text"><i data-lucide="search" style="width: 16px; height: 16px;"></i></span>
+                            <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search title, code, scope...">
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-2">
+                        <select name="city" class="form-select">
+                            <option value="">All Cities</option>
+                            {% for c in cities %}
+                                <option value="{{ c.id }}" {% if city_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-2">
+                        <select name="department" class="form-select">
+                            <option value="">All Departments</option>
+                            {% for d in departments %}
+                                <option value="{{ d.id }}" {% if department_filter == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-2">
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+                            {% for code, label in category_choices %}
+                                <option value="{{ code }}" {% if category_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-2">
+                        <select name="priority" class="form-select">
+                            <option value="">All Priorities</option>
+                            {% for code, label in priority_choices %}
+                                <option value="{{ code }}" {% if priority_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-1 d-flex gap-1">
+                        <button type="submit" class="btn btn-admin-navy w-100" title="Filter Projects">
+                            <i data-lucide="filter" style="width: 15px; height: 15px;"></i>
+                        </button>
+                        {% if search_query or city_filter or department_filter or category_filter or priority_filter %}
+                            <a href="{% url 'planning:admin_project_list' %}?tab={{ active_tab }}" class="btn btn-admin-secondary" title="Reset Filters">
+                                <i data-lucide="x" style="width: 15px; height: 15px;"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects Table -->
+    <div class="col-12">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="folder" style="width: 18px; height: 18px; color: var(--admin-mint-accent);"></i>
+                    <span>Municipal Projects</span>
+                </h3>
+                <span class="badge-admin badge-admin-info font-monospace">
+                    {{ total_count }} Projects in {{ active_tab|upper }}
+                </span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Project Title & Code</th>
+                                <th>City</th>
+                                <th>Department</th>
+                                <th>Category</th>
+                                <th>Priority</th>
+                                <th>Budget</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in projects %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold">
+                                            <a href="{% url 'planning:admin_project_detail' p.pk %}" class="text-decoration-none" style="color: var(--navy);">
+                                                {{ p.title }}
+                                            </a>
+                                        </div>
+                                        <span class="badge-admin badge-admin-neutral font-monospace" style="font-size: 0.72rem;">{{ p.code }}</span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'core:city_detail' p.city.pk %}" class="text-decoration-none d-inline-flex align-items-center gap-1 small" style="color: var(--admin-sky-accent); font-weight: 500;">
+                                            <i data-lucide="map-pin" style="width: 13px; height: 13px;"></i>
+                                            <span>{{ p.city.name }}</span>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="small" style="color: var(--gray-medium);">{{ p.department.name|default:"Unassigned" }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-admin badge-admin-neutral" style="font-size: 0.75rem;">{{ p.get_category_display }}</span>
+                                    </td>
+                                    <td>
+                                        {% if p.priority == 'CRITICAL' %}
+                                            <span class="badge-admin badge-admin-danger">Critical</span>
+                                        {% elif p.priority == 'HIGH' %}
+                                            <span class="badge-admin badge-admin-warning">High</span>
+                                        {% elif p.priority == 'MEDIUM' %}
+                                            <span class="badge-admin badge-admin-info">Medium</span>
+                                        {% else %}
+                                            <span class="badge-admin badge-admin-neutral">Low</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="fw-semibold" style="color: var(--navy);">
+                                        ₹{{ p.budget|floatformat:2 }}
+                                    </td>
+                                    <td>
+                                        {% if p.status == 'PENDING_REVIEW' %}
+                                            <span class="badge-admin badge-admin-warning"><i data-lucide="clock" style="width: 12px; height: 12px;"></i> Pending Review</span>
+                                        {% elif p.status == 'APPROVED' %}
+                                            <span class="badge-admin badge-admin-success"><i data-lucide="check-circle-2" style="width: 12px; height: 12px;"></i> Approved</span>
+                                        {% elif p.status == 'IN_PROGRESS' %}
+                                            <span class="badge-admin badge-admin-info"><i data-lucide="refresh-cw" style="width: 12px; height: 12px;"></i> In Progress</span>
+                                        {% elif p.status == 'COMPLETED' %}
+                                            <span class="badge-admin badge-admin-purple"><i data-lucide="award" style="width: 12px; height: 12px;"></i> Completed</span>
+                                        {% elif p.status == 'REJECTED' %}
+                                            <span class="badge-admin badge-admin-danger"><i data-lucide="x-circle" style="width: 12px; height: 12px;"></i> Rejected</span>
+                                        {% elif p.status == 'ON_HOLD' %}
+                                            <span class="badge-admin badge-admin-neutral"><i data-lucide="pause-circle" style="width: 12px; height: 12px;"></i> On Hold</span>
+                                        {% else %}
+                                            <span class="badge-admin badge-admin-neutral">Draft</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-inline-flex gap-1">
+                                            <a href="{% url 'planning:admin_project_detail' p.pk %}" class="btn btn-admin-secondary btn-admin-icon" title="View & Review">
+                                                <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+                                            </a>
+                                            <a href="{% url 'planning:admin_project_edit' p.pk %}" class="btn btn-admin-secondary btn-admin-icon" title="Edit Parameters">
+                                                <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-5 text-muted">
+                                        <div class="admin-kpi-icon kpi-bubble-mint mx-auto mb-3" style="width: 52px; height: 52px;">
+                                            <i data-lucide="folder-x" style="width: 26px; height: 26px;"></i>
+                                        </div>
+                                        <h5 class="fw-bold mb-1" style="color: var(--navy); font-family: 'Poppins', sans-serif;">No municipal projects match this view</h5>
+                                        <p class="small text-muted mb-3">Adjust your filters or initiate a new smart city planning initiative.</p>
+                                        <a href="{% url 'planning:admin_project_create' %}" class="btn btn-admin-primary btn-admin-sm">
+                                            <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+                                            <span>Create New Project</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                    <div class="admin-pagination">
+                        <span class="small text-muted">
+                            Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                        <ul class="pagination pagination-sm mb-0">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&tab={{ active_tab }}&q={{ search_query }}&city={{ city_filter }}&department={{ department_filter }}&category={{ category_filter }}&priority={{ priority_filter }}">&laquo; Previous</a>
+                                </li>
+                            {% endif %}
+                            <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&tab={{ active_tab }}&q={{ search_query }}&city={{ city_filter }}&department={{ department_filter }}&category={{ category_filter }}&priority={{ priority_filter }}">Next &raquo;</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

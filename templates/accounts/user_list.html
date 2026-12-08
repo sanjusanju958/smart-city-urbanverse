@@ -1,0 +1,191 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}User Management — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'accounts:user_create' %}" class="btn btn-admin-primary">
+    <i data-lucide="user-plus" style="width: 17px; height: 17px;"></i>
+    <span>+ User</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Filters & Search Bar Card -->
+    <div class="col-12">
+        <div class="admin-card mb-0">
+            <div class="card-body p-3">
+                <form method="get" action="{% url 'accounts:user_list' %}" class="row g-2 align-items-center">
+                    <div class="col-12 col-md-5">
+                        <div class="input-group">
+                            <span class="input-group-text"><i data-lucide="search" style="width: 16px; height: 16px;"></i></span>
+                            <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by username, email, or full name...">
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <select name="role" class="form-select">
+                            <option value="">All Roles (Any)</option>
+                            {% for role_code, role_label in roles %}
+                                <option value="{{ role_code }}" {% if selected_role == role_code %}selected{% endif %}>
+                                    {{ role_label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+                            <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Active Only</option>
+                            <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Inactive Only</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-admin-navy flex-grow-1">Filter</button>
+                        {% if search_query or selected_role or selected_status %}
+                            <a href="{% url 'accounts:user_list' %}" class="btn btn-admin-secondary" title="Clear Filters">
+                                <i data-lucide="x" style="width: 15px; height: 15px;"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table Card -->
+    <div class="col-12">
+        <div class="admin-card">
+            <div class="admin-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <h3 class="admin-card-title mb-0">
+                        <i data-lucide="users" style="width: 18px; height: 18px; color: var(--admin-lavender-accent);"></i>
+                        <span>Registered Platform Accounts</span>
+                    </h3>
+                    <span class="badge-admin badge-admin-purple font-monospace">
+                        {{ total_count }} Total Accounts
+                    </span>
+                </div>
+                <a href="{% url 'accounts:user_create' %}" class="btn btn-admin-primary btn-sm d-inline-flex align-items-center gap-1">
+                    <i data-lucide="user-plus" style="width: 15px; height: 15px;"></i>
+                    <span>+ User</span>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">User</th>
+                                <th>Email</th>
+                                <th>Platform Role</th>
+                                <th>Account Status</th>
+                                <th>Date Joined</th>
+                                <th>Last Login</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users_page %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="admin-user-avatar">
+                                                {{ u.username|make_list|first|upper }}
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold" style="color: var(--admin-navy);">{{ u.username }}</div>
+                                                {% if u.first_name or u.last_name %}
+                                                    <div class="small text-muted">{{ u.get_full_name }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="small text-muted">{{ u.email|default:"—" }}</span>
+                                    </td>
+                                    <td>
+                                        {% if u.role == 'ADMIN' %}
+                                            <span class="badge-admin badge-admin-purple">👑 {{ u.get_role_display }}</span>
+                                        {% elif u.role == 'PLANNER' %}
+                                            <span class="badge-admin badge-admin-info">🗺️ {{ u.get_role_display }}</span>
+                                        {% elif u.role == 'ANALYST' %}
+                                            <span class="badge-admin badge-admin-success">📊 {{ u.get_role_display }}</span>
+                                        {% else %}
+                                            <span class="badge-admin badge-admin-neutral">👁️ {{ u.get_role_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if u.is_active %}
+                                            <span class="badge-admin badge-admin-success">
+                                                <span class="admin-status-dot"></span>
+                                                <span>Active</span>
+                                            </span>
+                                        {% else %}
+                                            <span class="badge-admin badge-admin-danger">
+                                                <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #EF4444;"></span>
+                                                <span>Inactive</span>
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="small text-muted">{{ u.date_joined|date:"M d, Y" }}</td>
+                                    <td class="small text-muted">{{ u.last_login|date:"M d, Y H:i"|default:"Never" }}</td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex align-items-center justify-content-end gap-1">
+                                            <a href="{% url 'accounts:user_edit' u.id %}" class="btn btn-admin-secondary btn-admin-icon" title="Edit User">
+                                                <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                                            </a>
+                                            {% if u != request.user %}
+                                                <form method="post" action="{% url 'accounts:user_toggle_status' u.id %}" class="d-inline" onsubmit="return confirm('Are you sure you want to {% if u.is_active %}deactivate{% else %}activate{% endif %} user {{ u.username }}?');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-admin-icon {% if u.is_active %}btn-admin-outline text-danger{% else %}btn-admin-outline text-success{% endif %}" title="{% if u.is_active %}Deactivate Account{% else %}Activate Account{% endif %}">
+                                                        <i data-lucide="{% if u.is_active %}user-x{% else %}user-check{% endif %}" style="width: 14px; height: 14px;"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-5 text-muted">
+                                        <i data-lucide="users" style="width: 42px; height: 42px; color: #94A3B8; margin-bottom: 8px;"></i>
+                                        <p class="mb-1 fw-bold text-dark">No accounts found</p>
+                                        <span class="small">Try adjusting your search criteria or register a new user.</span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if users_page.has_other_pages %}
+                    <div class="admin-pagination">
+                        <span class="small text-muted">
+                            Page {{ users_page.number }} of {{ users_page.paginator.num_pages }}
+                        </span>
+                        <nav aria-label="Users pagination">
+                            <ul class="pagination pagination-sm mb-0">
+                                {% if users_page.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ users_page.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_role %}&role={{ selected_role }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">Previous</a>
+                                    </li>
+                                {% endif %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ users_page.number }}</span>
+                                </li>
+                                {% if users_page.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ users_page.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_role %}&role={{ selected_role }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">Next</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

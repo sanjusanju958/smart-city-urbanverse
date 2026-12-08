@@ -1,0 +1,190 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}{{ page_title }} — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex align-items-center gap-2">
+    <a href="{% url 'planning:viewer_project_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Projects
+    </a>
+    <a href="{% url 'planning:viewer_sustainability' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-tree me-1"></i>Sustainability
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Project Header Banner -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="badge bg-primary-subtle text-primary font-monospace">{{ project.code }}</span>
+                            <span class="badge bg-secondary-subtle text-secondary">{{ project.get_category_display }}</span>
+                            <span class="badge 
+                                {% if project.status == 'COMPLETED' %}bg-success-subtle text-success
+                                {% elif project.status == 'IN_PROGRESS' %}bg-primary-subtle text-primary
+                                {% else %}bg-secondary-subtle text-secondary{% endif %}">
+                                {{ project.get_status_display }}
+                            </span>
+                        </div>
+                        <h2 class="h4 fw-bold text-dark mb-1">{{ project.title }}</h2>
+                        <div class="text-muted small">
+                            <i class="bi bi-geo-alt me-1"></i>{{ project.city.name }}
+                            {% if project.department %} &bull; <i class="bi bi-diagram-3 me-1"></i>{{ project.department.name }}{% endif %}
+                            {% if project.location %} &bull; <span>{{ project.location }}</span>{% endif %}
+                        </div>
+                    </div>
+                    <div class="text-md-end">
+                        <span class="small text-muted d-block">Authorized Public Budget</span>
+                        <span class="h4 fw-bold text-success">${{ project.budget|floatformat:2 }}</span>
+                    </div>
+                </div>
+
+                <hr class="my-3">
+
+                <!-- Overall Progress -->
+                <div class="row align-items-center g-3">
+                    <div class="col-12 col-md-6">
+                        <div class="d-flex justify-content-between align-items-center small text-muted mb-1">
+                            <span>Implementation Progress</span>
+                            <span class="fw-bold text-dark">{{ project.progress_percentage }}%</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ project.progress_percentage }}%"></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="row text-center text-md-end small">
+                            <div class="col-6">
+                                <span class="text-muted d-block">Start Date:</span>
+                                <span class="fw-semibold text-dark">{{ project.start_date|default:"TBD" }}</span>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted d-block">Target Completion:</span>
+                                <span class="fw-semibold text-dark">{{ project.end_date|default:"Ongoing" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overview & Target Scope -->
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white border-bottom-0 pt-3 pb-2">
+                <h6 class="fw-bold text-dark mb-0"><i class="bi bi-info-circle me-2 text-primary"></i>Project Scope & Description</h6>
+            </div>
+            <div class="card-body p-4 pt-2">
+                <p class="text-secondary mb-3 leading-relaxed">
+                    {{ project.description|linebreaksbr|default:"No public description provided for this development project." }}
+                </p>
+
+                {% if project.objectives %}
+                <h6 class="fw-bold text-dark mt-4 mb-2">Public Objectives & Benefits</h6>
+                <div class="p-3 bg-light rounded-3 text-secondary small border-start border-3 border-primary">
+                    {{ project.objectives|linebreaksbr }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Milestones Schedule -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom-0 pt-3 pb-2 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold text-dark mb-0"><i class="bi bi-flag me-2 text-primary"></i>Public Milestones & Phasing</h6>
+                <span class="badge bg-secondary-subtle text-secondary small">{{ milestones.count }} Milestones</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th>Milestone</th>
+                                <th>Target Date</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            {% for m in milestones %}
+                            <tr>
+                                <td class="text-muted font-monospace">{{ forloop.counter }}</td>
+                                <td>
+                                    <div class="fw-semibold text-dark">{{ m.title }}</div>
+                                    {% if m.description %}<div class="text-muted small">{{ m.description }}</div>{% endif %}
+                                </td>
+                                <td>{{ m.target_date|default:"TBD" }}</td>
+                                <td class="text-center">
+                                    {% if m.is_completed %}
+                                        <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle me-1"></i>Completed</span>
+                                    {% else %}
+                                        <span class="badge bg-warning-subtle text-warning"><i class="bi bi-clock me-1"></i>In Progress</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-muted text-center py-4">No detailed milestone timeline published yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metadata Sidebar -->
+    <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white border-bottom-0 pt-3 pb-2">
+                <h6 class="fw-bold text-dark mb-0"><i class="bi bi-clipboard-data me-2 text-primary"></i>Civic Transparency Profile</h6>
+            </div>
+            <div class="card-body p-3 small">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item px-0 py-2 d-flex justify-content-between">
+                        <span class="text-muted">Municipality:</span>
+                        <span class="fw-semibold text-dark">{{ project.city.name }}</span>
+                    </li>
+                    <li class="list-group-item px-0 py-2 d-flex justify-content-between">
+                        <span class="text-muted">Lead Department:</span>
+                        <span class="fw-semibold text-dark">{{ project.department.name|default:"City Administration" }}</span>
+                    </li>
+                    <li class="list-group-item px-0 py-2 d-flex justify-content-between">
+                        <span class="text-muted">Sector:</span>
+                        <span class="fw-semibold text-dark">{{ project.get_category_display }}</span>
+                    </li>
+                    <li class="list-group-item px-0 py-2 d-flex justify-content-between">
+                        <span class="text-muted">Priority:</span>
+                        <span class="fw-semibold text-dark">{{ project.get_priority_display }}</span>
+                    </li>
+                    <li class="list-group-item px-0 py-2 d-flex justify-content-between">
+                        <span class="text-muted">Initial Release:</span>
+                        <span class="text-muted">{{ project.created_at|date:"M d, Y" }}</span>
+                    </li>
+                    <li class="list-group-item px-0 py-2 d-flex justify-content-between">
+                        <span class="text-muted">Last Updated:</span>
+                        <span class="text-muted">{{ project.updated_at|date:"M d, Y" }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body p-3 small">
+                <h6 class="fw-bold text-dark mb-1"><i class="bi bi-shield-check text-success me-1"></i>Civic Transparency Guarantee</h6>
+                <p class="text-muted mb-0">
+                    This project record has been approved by municipal authorities for public disclosure under the UrbanVerse Smart City Governance Framework.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

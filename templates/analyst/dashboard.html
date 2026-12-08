@@ -1,0 +1,444 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Urban Analyst Dashboard — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex align-items-center gap-2">
+    <form method="post" action="{% url 'datahub:seed_analyst_data' %}" class="d-inline" data-success-animation="true" data-initial-label="SEEDING DATA" data-success-label="Completed" data-subtext="Generating municipal datasets & telemetry..." data-success-subtext="Analyst datasets & analytics seeded">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-admin-outline btn-sm" title="Seed realistic municipal datasets across transit, air quality, energy, and water">
+            <i data-lucide="database-zap" style="width: 15px; height: 15px;"></i>
+            <span>Seed Demo Datasets</span>
+        </button>
+    </form>
+    <a href="{% url 'datahub:dataset_upload' %}" class="btn btn-admin-primary btn-sm">
+        <i data-lucide="upload-cloud" style="width: 15px; height: 15px;"></i>
+        <span>Upload Dataset</span>
+    </a>
+    <a href="{% url 'analytics:urban_analytics' %}" class="btn btn-admin-secondary btn-sm">
+        <i data-lucide="line-chart" style="width: 15px; height: 15px;"></i>
+        <span>Run Analytics</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Welcome Hero Banner -->
+    <div class="col-12">
+        <div class="admin-hero-banner">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="admin-kpi-icon" style="width: 54px; height: 54px; min-width: 54px; background: rgba(255,255,255,0.18); color: #FFFFFF; border-radius: var(--admin-radius-md);">
+                        <i data-lucide="activity" style="width: 26px; height: 26px;"></i>
+                    </div>
+                    <div>
+                        <h2 class="admin-hero-title h4 fw-bold mb-1" style="color: #FFFFFF !important;">Urban Analyst Operations Center</h2>
+                        <p class="admin-hero-subtitle small mb-0" style="color: rgba(255, 255, 255, 0.9) !important;">
+                            Ingest, clean, validate, and compute municipal intelligence across transit, energy, water, air quality, and climate resilience.
+                        </p>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge-admin" style="background: rgba(255,255,255,0.2); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.3);">
+                        <i data-lucide="shield-check" style="width: 14px; height: 14px;"></i>
+                        <span>Urban Analyst</span>
+                    </span>
+                    <span class="badge-admin" style="background: rgba(20, 224, 180, 0.2); color: #14E0B4; border: 1px solid rgba(20, 224, 180, 0.4);">
+                        <i data-lucide="check-circle-2" style="width: 14px; height: 14px;"></i>
+                        <span>Data Health: {{ avg_quality_score }}%</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Processing Failures Alert Banner (if any) -->
+    {% if failed_datasets > 0 %}
+    <div class="col-12">
+        <div class="alert alert-danger border-0 shadow-sm d-flex align-items-center justify-content-between p-3 rounded-4 mb-0" style="background-color: #FEF2F2; border: 1px solid #FCA5A5;">
+            <div class="d-flex align-items-center gap-3">
+                <div class="p-2 rounded-circle" style="background: #FEE2E2; color: #DC2626;">
+                    <i data-lucide="alert-octagon" style="width: 22px; height: 22px;"></i>
+                </div>
+                <div>
+                    <strong class="text-danger">Action Required:</strong>
+                    <span class="text-dark small ms-1">{{ failed_datasets }} dataset(s) failed automated schema parsing or contain corrupt byte sequences.</span>
+                </div>
+            </div>
+            <a href="{% url 'datahub:dataset_list' %}?status=FAILED" class="btn btn-admin-danger btn-sm">Review Failed Files</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 4 Unified UrbanVerse KPI Metric Cards -->
+    <!-- Card 1: Total Datasets -->
+    <div class="col-6 col-lg-3">
+        <div class="admin-kpi-card">
+            <div>
+                <div class="admin-kpi-header">
+                    <span class="admin-kpi-label">Total Datasets</span>
+                    <div class="admin-kpi-bubble kpi-bubble-sky">
+                        <i data-lucide="database" style="width: 20px; height: 20px;"></i>
+                    </div>
+                </div>
+                <div class="admin-kpi-number">{{ total_datasets }}</div>
+                <div class="admin-kpi-subtext">{{ uploaded_datasets }} uploaded &bull; {{ processed_datasets }} processed</div>
+            </div>
+            <div class="admin-kpi-footer">
+                <a href="{% url 'datahub:dataset_list' %}" class="admin-kpi-link">
+                    <span>Dataset Catalog</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: Quality Validated -->
+    <div class="col-6 col-lg-3">
+        <div class="admin-kpi-card">
+            <div>
+                <div class="admin-kpi-header">
+                    <span class="admin-kpi-label">Quality Validated</span>
+                    <div class="admin-kpi-bubble kpi-bubble-emerald">
+                        <i data-lucide="check-circle" style="width: 20px; height: 20px;"></i>
+                    </div>
+                </div>
+                <div class="admin-kpi-number" style="color: var(--admin-green);">{{ validated_datasets }}</div>
+                <div class="admin-kpi-subtext">{{ cleaned_datasets }} cleaned versions</div>
+            </div>
+            <div class="admin-kpi-footer">
+                <a href="{% url 'datahub:validation_list' %}" class="admin-kpi-link" style="color: var(--admin-green);">
+                    <span>Validation Reports</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: Total Records Analyzed -->
+    <div class="col-6 col-lg-3">
+        <div class="admin-kpi-card">
+            <div>
+                <div class="admin-kpi-header">
+                    <span class="admin-kpi-label">Total Records</span>
+                    <div class="admin-kpi-bubble kpi-bubble-purple">
+                        <i data-lucide="table-2" style="width: 20px; height: 20px;"></i>
+                    </div>
+                </div>
+                <div class="admin-kpi-number" style="color: var(--admin-lavender-accent);">{{ total_records_analyzed|default:"0" }}</div>
+                <div class="admin-kpi-subtext">Rows across municipal sectors</div>
+            </div>
+            <div class="admin-kpi-footer">
+                <a href="{% url 'analytics:visualization' %}" class="admin-kpi-link" style="color: var(--admin-lavender-accent);">
+                    <span>Visualize Telemetry</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 4: Analytics & AI -->
+    <div class="col-6 col-lg-3">
+        <div class="admin-kpi-card">
+            <div>
+                <div class="admin-kpi-header">
+                    <span class="admin-kpi-label">Analytics &amp; AI</span>
+                    <div class="admin-kpi-bubble kpi-bubble-peach">
+                        <i data-lucide="sparkles" style="width: 20px; height: 20px;"></i>
+                    </div>
+                </div>
+                <div class="admin-kpi-number" style="color: var(--admin-peach-accent);">{{ available_analytics_reports }} <span style="font-size: 1.1rem; font-weight: 600;">Runs</span></div>
+                <div class="admin-kpi-subtext">{{ recent_ai_insights_count }} AI insights synthesized</div>
+            </div>
+            <div class="admin-kpi-footer">
+                <a href="{% url 'ai_engine:analyst_ai_insights' %}" class="admin-kpi-link" style="color: var(--admin-peach-accent);">
+                    <span>Explore Insights</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visual Charts Row -->
+    <div class="col-12 col-lg-6">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h5 class="admin-card-title">
+                    <i data-lucide="pie-chart" style="width: 18px; height: 18px; color: var(--admin-navy);"></i>
+                    <span>Dataset Lifecycle Status</span>
+                </h5>
+                <span class="badge-admin badge-admin-neutral">All Sectors</span>
+            </div>
+            <div class="admin-card-body d-flex align-items-center justify-content-center">
+                {% if total_datasets > 0 %}
+                    <div class="admin-chart-wrapper">
+                        <canvas id="datasetStatusChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted p-4">
+                        <i data-lucide="database" style="width: 42px; height: 42px; opacity: 0.35; margin-bottom: 8px;"></i>
+                        <p class="mb-0 small">No datasets uploaded yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h5 class="admin-card-title">
+                    <i data-lucide="bar-chart-2" style="width: 18px; height: 18px; color: var(--admin-navy);"></i>
+                    <span>Dataset Domain Distribution</span>
+                </h5>
+                <span class="badge-admin badge-admin-neutral">Domain Breakdown</span>
+            </div>
+            <div class="admin-card-body d-flex align-items-center justify-content-center">
+                {% if total_datasets > 0 %}
+                    <div class="admin-chart-wrapper">
+                        <canvas id="datasetCategoryChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted p-4">
+                        <i data-lucide="bar-chart" style="width: 42px; height: 42px; opacity: 0.35; margin-bottom: 8px;"></i>
+                        <p class="mb-0 small">No domain categories recorded yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Feeds -->
+    <!-- Recent Ingested Datasets -->
+    <div class="col-12 col-lg-6">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h5 class="admin-card-title">
+                    <i data-lucide="cloud-upload" style="width: 18px; height: 18px; color: var(--admin-navy);"></i>
+                    <span>Recent Ingested Datasets</span>
+                </h5>
+                <a href="{% url 'datahub:dataset_list' %}" class="btn btn-admin-secondary btn-sm">View All</a>
+            </div>
+            <div class="p-0">
+                <div class="list-group list-group-flush">
+                    {% for d in recent_uploads %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center p-3 border-0 border-bottom" style="transition: background-color 0.15s ease;">
+                            <div class="d-flex align-items-start gap-3" style="min-width: 0; flex: 1;">
+                                <div class="admin-kpi-bubble kpi-bubble-sky mt-1" style="width: 36px; height: 36px; min-width: 36px; flex-shrink: 0;">
+                                    <i data-lucide="file-spreadsheet" style="width: 17px; height: 17px;"></i>
+                                </div>
+                                <div style="min-width: 0; flex: 1;" class="pe-2">
+                                    <a href="{% url 'datahub:dataset_detail' d.pk %}" class="fw-semibold text-dark text-decoration-none text-truncate d-block" title="{{ d.title }}">
+                                        {{ d.title }}
+                                    </a>
+                                    <div class="small text-muted mt-1 d-flex flex-wrap align-items-center gap-2">
+                                        <span class="badge-admin badge-admin-info">{{ d.get_category_display }}</span>
+                                        <span>{{ d.row_count }} rows</span>
+                                        <span>&bull;</span>
+                                        <span>{{ d.file_size_display }}</span>
+                                        <span>&bull;</span>
+                                        <span>{{ d.created_at|date:"M d, H:i" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="badge-admin flex-shrink-0 {% if d.status == 'PROCESSED' or d.status == 'VALIDATED' %}badge-admin-success{% elif d.status == 'PENDING' %}badge-admin-warning{% elif d.status == 'FAILED' %}badge-admin-danger{% else %}badge-admin-neutral{% endif %}">
+                                {{ d.get_status_display }}
+                            </span>
+                        </div>
+                    {% empty %}
+                        <div class="p-4 text-center text-muted small">No datasets uploaded yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Quality Validations -->
+    <div class="col-12 col-lg-6">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h5 class="admin-card-title">
+                    <i data-lucide="badge-check" style="width: 18px; height: 18px; color: var(--admin-green);"></i>
+                    <span>Recent Quality Validations</span>
+                </h5>
+                <a href="{% url 'datahub:validation_list' %}" class="btn btn-admin-secondary btn-sm">Validation Reports</a>
+            </div>
+            <div class="p-0">
+                <div class="list-group list-group-flush">
+                    {% for v in recent_validations %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center p-3 border-0 border-bottom" style="transition: background-color 0.15s ease;">
+                            <div class="d-flex align-items-start gap-3" style="min-width: 0; flex: 1;">
+                                <div class="admin-kpi-bubble kpi-bubble-emerald mt-1" style="width: 36px; height: 36px; min-width: 36px; flex-shrink: 0;">
+                                    <i data-lucide="check-check" style="width: 17px; height: 17px;"></i>
+                                </div>
+                                <div style="min-width: 0; flex: 1;" class="pe-2">
+                                    <a href="{% url 'datahub:validation_detail' v.pk %}" class="fw-semibold text-dark text-decoration-none text-truncate d-block" title="{{ v.dataset.title }}">
+                                        {{ v.dataset.title }}
+                                    </a>
+                                    <div class="small text-muted mt-1 d-flex flex-wrap align-items-center gap-2">
+                                        <span>{{ v.valid_records }}/{{ v.total_records }} valid</span>
+                                        <span>&bull;</span>
+                                        <span>{{ v.missing_values_count }} missing</span>
+                                        <span>&bull;</span>
+                                        <span>{{ v.created_at|date:"M d, H:i" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="badge-admin flex-shrink-0 {% if v.quality_score >= 85 %}badge-admin-success{% elif v.quality_score >= 60 %}badge-admin-warning{% else %}badge-admin-danger{% endif %}">
+                                {{ v.quality_score }}% Quality
+                            </span>
+                        </div>
+                    {% empty %}
+                        <div class="p-4 text-center text-muted small">No quality validation reports generated yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent AI Insights -->
+    <div class="col-12">
+        <div class="admin-card mb-0">
+            <div class="admin-card-header">
+                <h5 class="admin-card-title">
+                    <i data-lucide="sparkles" style="width: 18px; height: 18px; color: var(--admin-peach-accent);"></i>
+                    <span>Synthesized Data Insights &amp; Diagnostic Observations</span>
+                </h5>
+                <a href="{% url 'ai_engine:analyst_ai_insights' %}" class="btn btn-admin-secondary btn-sm d-inline-flex align-items-center gap-1">
+                    <span>All Insights</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+            <div class="admin-card-body">
+                <div class="row g-3">
+                    {% for insight in recent_insights|slice:":4" %}
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <div class="card h-100 border p-3 d-flex flex-column" style="border-color: var(--admin-border-light) !important; border-radius: var(--admin-radius-md); box-shadow: var(--admin-shadow-sm); background: #FFFFFF; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge-admin badge-admin-purple">{{ insight.get_insight_type_display }}</span>
+                                    {% if insight.is_published %}
+                                        <span class="badge-admin badge-admin-mint">
+                                            <i data-lucide="check" style="width: 11px; height: 11px;"></i>
+                                            <span>Published</span>
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <h6 class="fw-bold small text-dark mb-2" style="font-family: var(--admin-font-heading); line-height: 1.35;">{{ insight.title }}</h6>
+                                <p class="small text-muted mb-3 flex-grow-1" style="line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;" title="{{ insight.description }}">
+                                    {{ insight.description }}
+                                </p>
+                                <div class="mt-auto pt-2 border-top d-flex align-items-center" style="border-color: var(--admin-border-light) !important;">
+                                    <div class="badge-admin badge-admin-neutral w-100" style="max-width: 100%; display: flex; align-items: center; gap: 6px; padding: 4px 8px;" title="{{ insight.dataset.title }}">
+                                        <i data-lucide="database" style="width: 12px; height: 12px; min-width: 12px; flex-shrink: 0;"></i>
+                                        <span class="text-truncate" style="min-width: 0; flex: 1;">{{ insight.dataset.title }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="col-12 text-center text-muted py-4 small">
+                            <i data-lucide="sparkles" style="width: 36px; height: 36px; opacity: 0.35; margin-bottom: 8px;"></i>
+                            <div>No data insights synthesized yet. Run urban analytics to extract automated statistical observations.</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Re-initialize Lucide Icons
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+    }
+
+    // Status Chart
+    const statusCtx = document.getElementById('datasetStatusChart');
+    if (statusCtx) {
+        const labels = JSON.parse('{{ status_labels_json|escapejs }}');
+        const values = JSON.parse('{{ status_values_json|escapejs }}');
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: ['#0B2A5B', '#16A34A', '#14E0B4', '#0284C7', '#7C3AED', '#EA580C'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            boxWidth: 12,
+                            font: { size: 11, family: "'Inter', sans-serif" },
+                            padding: 12
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Category Chart
+    const catCtx = document.getElementById('datasetCategoryChart');
+    if (catCtx) {
+        const catLabels = JSON.parse('{{ cat_labels_json|escapejs }}');
+        const catValues = JSON.parse('{{ cat_values_json|escapejs }}');
+        new Chart(catCtx, {
+            type: 'bar',
+            data: {
+                labels: catLabels,
+                datasets: [{
+                    label: 'Datasets',
+                    data: catValues,
+                    backgroundColor: '#14E0B4',
+                    borderColor: '#059669',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0,
+                            font: { family: "'Inter', sans-serif", size: 11 }
+                        },
+                        grid: {
+                            color: 'rgba(11, 42, 91, 0.05)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: { family: "'Inter', sans-serif", size: 11 }
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+

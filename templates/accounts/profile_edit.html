@@ -1,0 +1,52 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Edit Profile — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'accounts:profile' %}" class="btn btn-admin-secondary">
+    <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+    <span>Back to Profile</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-2">
+    <div class="col-12 col-lg-6">
+        <div class="admin-card p-4">
+            <h2 class="h5 fw-bold mb-1">Edit Profile</h2>
+            <p class="text-muted small mb-4">Update your name and email address. Username and role are managed by administrators.</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger p-2 small mb-3">
+                        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="{{ form.first_name.id_for_label }}">First Name</label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="{{ form.last_name.id_for_label }}">Last Name</label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold" for="{{ form.email.id_for_label }}">Email Address</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-admin-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

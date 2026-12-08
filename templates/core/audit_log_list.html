@@ -1,0 +1,175 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Audit & Security — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<span class="badge-admin badge-admin-success px-3 py-2">
+    <i data-lucide="shield-check" style="width: 15px; height: 15px;"></i>
+    <span>Immutable Audit Trail (MySQL Engine)</span>
+</span>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Filter Bar -->
+    <div class="col-12">
+        <div class="admin-card mb-0">
+            <div class="card-body p-3">
+                <form method="get" class="row g-2 align-items-center">
+                    <div class="col-12 col-md-3">
+                        <div class="input-group">
+                            <span class="input-group-text"><i data-lucide="search" style="width: 16px; height: 16px;"></i></span>
+                            <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search description, user, IP...">
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <select name="action_type" class="form-select">
+                            <option value="">All Action Types</option>
+                            {% for code, label in action_choices %}
+                                <option value="{{ code }}" {% if action_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <select name="module" class="form-select">
+                            <option value="">All Subsystems</option>
+                            {% for m in available_modules %}
+                                <option value="{{ m }}" {% if module_filter == m %}selected{% endif %}>{{ m }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <input type="date" name="start_date" value="{{ start_date }}" class="form-control" title="From Date">
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <input type="date" name="end_date" value="{{ end_date }}" class="form-control" title="To Date">
+                    </div>
+                    <div class="col-12 col-md-1 d-flex gap-1">
+                        <button type="submit" class="btn btn-admin-navy w-100" title="Apply Filter">
+                            <i data-lucide="filter" style="width: 15px; height: 15px;"></i>
+                        </button>
+                        {% if search_query or action_filter or module_filter or start_date or end_date %}
+                            <a href="{% url 'core:audit_log_list' %}" class="btn btn-admin-secondary" title="Reset Filters">
+                                <i data-lucide="x" style="width: 15px; height: 15px;"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audit Logs Table -->
+    <div class="col-12">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="shield" style="width: 18px; height: 18px; color: var(--primary-green);"></i>
+                    <span>Security Audit Events</span>
+                </h3>
+                <span class="badge-admin badge-admin-info font-monospace">{{ total_count }} Audited Events</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4" style="width: 170px;">Timestamp</th>
+                                <th>Actor</th>
+                                <th>Action Type</th>
+                                <th>Module</th>
+                                <th>Target Record</th>
+                                <th>Description / Context</th>
+                                <th class="text-end pe-4">IP Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                                <tr>
+                                    <td class="ps-4 text-muted small font-monospace">
+                                        {{ log.timestamp|date:"Y-m-d H:i:s" }}
+                                    </td>
+                                    <td>
+                                        {% if log.user %}
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="admin-user-avatar" style="width: 26px; height: 26px; font-size: 0.7rem; background: var(--admin-sky); color: var(--admin-sky-accent);">
+                                                    {{ log.user.username|slice:":1"|upper }}
+                                                </div>
+                                                <span class="fw-semibold small" style="color: var(--navy);">{{ log.user.username }}</span>
+                                            </div>
+                                        {% else %}
+                                            <span class="badge-admin badge-admin-neutral">System</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if "LOGIN" in log.action_type %}
+                                            <span class="badge-admin badge-admin-success"><i data-lucide="log-in" style="width: 11px; height: 11px;"></i> {{ log.get_action_type_display }}</span>
+                                        {% elif "LOGOUT" in log.action_type %}
+                                            <span class="badge-admin badge-admin-warning"><i data-lucide="log-out" style="width: 11px; height: 11px;"></i> {{ log.get_action_type_display }}</span>
+                                        {% elif "CREATE" in log.action_type %}
+                                            <span class="badge-admin badge-admin-mint"><i data-lucide="plus" style="width: 11px; height: 11px;"></i> {{ log.get_action_type_display }}</span>
+                                        {% elif "UPDATE" in log.action_type or "STATUS" in log.action_type %}
+                                            <span class="badge-admin badge-admin-info"><i data-lucide="edit-3" style="width: 11px; height: 11px;"></i> {{ log.get_action_type_display }}</span>
+                                        {% elif "REVIEW" in log.action_type %}
+                                            <span class="badge-admin badge-admin-purple"><i data-lucide="shield-check" style="width: 11px; height: 11px;"></i> {{ log.get_action_type_display }}</span>
+                                        {% else %}
+                                            <span class="badge-admin badge-admin-neutral">{{ log.get_action_type_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge-admin badge-admin-neutral font-monospace">
+                                            {{ log.module }}
+                                        </span>
+                                    </td>
+                                    <td class="small fw-semibold text-truncate" style="color: var(--navy); max-width: 180px;">
+                                        {{ log.record_repr|default:"-" }}
+                                    </td>
+                                    <td class="small" style="color: var(--gray-medium); max-width: 340px;">
+                                        {{ log.description }}
+                                    </td>
+                                    <td class="text-end pe-4 small text-muted font-monospace">
+                                        {{ log.ip_address|default:"127.0.0.1" }}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-5 text-muted">
+                                        <div class="admin-kpi-icon kpi-bubble-mint mx-auto mb-3" style="width: 52px; height: 52px;">
+                                            <i data-lucide="shield-off" style="width: 26px; height: 26px;"></i>
+                                        </div>
+                                        <h5 class="fw-bold mb-1" style="color: var(--navy); font-family: 'Poppins', sans-serif;">No audit records found</h5>
+                                        <p class="small text-muted mb-0">Administrative operations, login/logout events and state transitions are logged here automatically.</p>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                    <div class="admin-pagination">
+                        <span class="small text-muted">
+                            Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                        <ul class="pagination pagination-sm mb-0">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&action_type={{ action_filter }}&module={{ module_filter }}&start_date={{ start_date }}&end_date={{ end_date }}">&laquo; Previous</a>
+                                </li>
+                            {% endif %}
+                            <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&action_type={{ action_filter }}&module={{ module_filter }}&start_date={{ start_date }}&end_date={{ end_date }}">Next &raquo;</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

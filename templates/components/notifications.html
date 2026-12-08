@@ -1,0 +1,53 @@
+<!-- Notifications Component (Common Topbar - Landing Page Theme) -->
+<div class="dropdown">
+    <button class="admin-topbar-action-btn border-0 position-relative" type="button" id="topbarNotificationsBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+        <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
+        {% if unread_notifications_count > 0 %}
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                {{ unread_notifications_count }}
+                <span class="visually-hidden">unread notifications</span>
+            </span>
+        {% endif %}
+    </button>
+    <div class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 p-0 mt-2" aria-labelledby="topbarNotificationsBtn" style="width: 320px; box-shadow: var(--shadow-md);">
+        <div class="p-3 border-bottom border-light d-flex justify-content-between align-items-center bg-white rounded-top">
+            <h6 class="fw-bold mb-0 small d-flex align-items-center gap-2" style="color: var(--admin-navy, #0B2A5B); font-family: 'Poppins', sans-serif;">
+                <i data-lucide="bell" style="width: 15px; height: 15px; color: var(--admin-green, #16A34A);"></i>
+                <span>Notifications</span>
+            </h6>
+            {% if unread_notifications_count > 0 %}
+                <span class="badge-admin badge-admin-primary" style="font-size: 0.7rem;">{{ unread_notifications_count }} New</span>
+            {% endif %}
+        </div>
+        <div class="list-group list-group-flush" style="max-height: 280px; overflow-y: auto;">
+            {% for notif in recent_notifications %}
+                <a href="{% url 'core:notifications' %}" class="list-group-item list-group-item-action p-3 border-bottom border-light {% if notif.unread %}bg-light{% endif %}">
+                    <div class="d-flex align-items-start gap-2">
+                        <div class="admin-kpi-icon kpi-bubble-sky p-2" style="width: 32px; height: 32px; min-width: 32px; min-height: 32px;">
+                            <i data-lucide="info" style="width: 15px; height: 15px;"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-baseline mb-1">
+                                <strong class="small" style="color: var(--admin-navy, #0B2A5B);">{{ notif.title }}</strong>
+                                <span class="text-muted" style="font-size: 0.68rem;">{{ notif.time }}</span>
+                            </div>
+                            <p class="mb-0 text-muted small text-truncate" style="max-width: 220px; font-size: 0.78rem;">
+                                {{ notif.message }}
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            {% empty %}
+                <div class="p-4 text-center text-muted small">
+                    <i data-lucide="bell-off" style="width: 24px; height: 24px; color: #94A3B8; display: block; margin: 0 auto 6px;"></i>
+                    No notifications at this time.
+                </div>
+            {% endfor %}
+        </div>
+        <div class="p-2 border-top border-light text-center bg-white rounded-bottom">
+            <a href="{% url 'core:notifications' %}" class="small text-decoration-none fw-semibold" style="color: var(--admin-green, #16A34A);">
+                View All Notifications &rarr;
+            </a>
+        </div>
+    </div>
+</div>

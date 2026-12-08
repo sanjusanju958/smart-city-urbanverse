@@ -1,0 +1,54 @@
+{% load static %}
+<!-- Smart City Administration Console Unified Sidebar Component -->
+<nav id="sidebar-wrapper" class="admin-sidebar d-flex flex-column flex-shrink-0" aria-label="Administration Navigation">
+    <!-- 1. Sidebar Brand Header -->
+    <div class="admin-sidebar-brand">
+        <a href="/" class="admin-sidebar-logo-group" title="UrbanVerse Landing Page">
+            <picture>
+                <source srcset="{% static 'assets/logo-icon.webp' %}" type="image/webp">
+                <img src="{% static 'assets/logo-icon.png' %}" alt="UrbanVerse Logo" class="admin-sidebar-logo-img">
+            </picture>
+            <span class="admin-sidebar-title">UrbanVerse</span>
+        </a>
+        <span class="admin-role-pill-badge" title="{{ user.get_role_display|default:'Admin' }}">{% if user.role == 'ADMIN' %}👑 Admin{% elif user.role == 'PLANNER' %}🗺️ Planner{% elif user.role == 'ANALYST' %}📊 Analyst{% else %}👁️ Viewer{% endif %}</span>
+    </div>
+
+    <!-- 2. Sidebar Navigation Links (Exactly 8 Modules) -->
+    <div class="admin-sidebar-nav">
+        <div class="admin-sidebar-section-title">
+            Administration Console
+        </div>
+        <div class="d-flex flex-column gap-1">
+            {% for item in sidebar_nav %}
+                <a href="{{ item.url }}" class="admin-sidebar-btn {% if item.is_active %}active{% endif %}" title="{{ item.title }}">
+                    <div class="admin-sidebar-btn-content">
+                        {% if item.lucide_icon %}
+                            <i data-lucide="{{ item.lucide_icon }}" class="admin-sidebar-icon"></i>
+                        {% else %}
+                            <i class="bi {{ item.icon }} admin-sidebar-icon"></i>
+                        {% endif %}
+                        <span>{{ item.title }}</span>
+                    </div>
+                    {% if item.badge %}
+                        <span class="badge {{ item.badge_class|default:'badge-admin badge-admin-neutral' }}">
+                            {{ item.badge }}
+                        </span>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 3. Sidebar Bottom Logout Button -->
+    <div class="admin-sidebar-footer">
+        <form method="post" action="{% url 'accounts:logout' %}" class="w-100 m-0 p-0">
+            {% csrf_token %}
+            <button type="submit" class="admin-sidebar-logout-btn" title="Logout of UrbanVerse">
+                <i data-lucide="log-out" class="admin-sidebar-logout-icon"></i>
+                <span>Logout</span>
+            </button>
+        </form>
+    </div>
+</nav>
+
+

@@ -1,0 +1,241 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}{{ page_title }} — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2">
+<a href="{% url 'reports:published_reports_manage' %}" class="btn btn-outline-primary btn-sm">
+    <i class="bi bi-megaphone me-1"></i>Published Reports
+</a>
+<div class="dropdown">
+    <button class="btn btn-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-download me-1"></i>Export Analytics CSV
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end shadow">
+        <li><h6 class="dropdown-header">Analytical Datasets</h6></li>
+        <li><a class="dropdown-item" href="{% url 'reports:analyst_reports_export_csv' %}?type=datasets"><i class="bi bi-database me-2"></i>Dataset Registry CSV</a></li>
+        <li><a class="dropdown-item" href="{% url 'reports:analyst_reports_export_csv' %}?type=validation"><i class="bi bi-shield-check me-2"></i>Quality Validation Reports CSV</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><h6 class="dropdown-header">Models & Intelligence</h6></li>
+        <li><a class="dropdown-item" href="{% url 'reports:analyst_reports_export_csv' %}?type=analytics"><i class="bi bi-graph-up me-2"></i>Urban Analytics Runs CSV</a></li>
+        <li><a class="dropdown-item" href="{% url 'reports:analyst_reports_export_csv' %}?type=insights"><i class="bi bi-lightbulb me-2"></i>AI Synthesized Insights CSV</a></li>
+    </ul>
+</div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Filter Bar -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-3">
+                <form method="get" class="row g-2 align-items-center">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label small fw-semibold text-secondary mb-1">Filter by Municipality</label>
+                        <select name="city" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">All Municipalities</option>
+                            {% for c in cities %}
+                                <option value="{{ c.id }}" {% if city_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label small fw-semibold text-secondary mb-1">Filter by Domain Category</label>
+                        <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">All Categories</option>
+                            {% for code, label in category_choices %}
+                                <option value="{{ code }}" {% if category_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4 d-flex justify-content-md-end gap-2 align-self-end">
+                        <a href="{% url 'reports:analyst_reports' %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Reset Filters
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Summary Row -->
+    <div class="col-12 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-secondary small fw-semibold">Ingested Datasets</span>
+                    <i class="bi bi-database text-primary fs-5"></i>
+                </div>
+                <div class="h3 fw-bold text-dark mb-0">{{ total_datasets }}</div>
+                <div class="small text-muted mt-1">Cataloged in Data Hub</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-secondary small fw-semibold">Analyzed Rows</span>
+                    <i class="bi bi-grid-3x3 text-info fs-5"></i>
+                </div>
+                <div class="h3 fw-bold text-dark mb-0">{{ total_records|default:"0" }}</div>
+                <div class="small text-muted mt-1">Empirical data points</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-secondary small fw-semibold">Model Computations</span>
+                    <i class="bi bi-cpu text-success fs-5"></i>
+                </div>
+                <div class="h3 fw-bold text-dark mb-0">{{ total_runs }}</div>
+                <div class="small text-muted mt-1">Domain simulation runs</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-secondary small fw-semibold">AI Synthesized Insights</span>
+                    <i class="bi bi-lightbulb text-warning fs-5"></i>
+                </div>
+                <div class="h3 fw-bold text-dark mb-0">{{ total_insights }}</div>
+                <div class="small text-muted mt-1">Diagnostics & policies</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Breakdowns -->
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom-0 pt-3 pb-2">
+                <h6 class="fw-bold text-dark mb-0"><i class="bi bi-pie-chart me-2 text-primary"></i>Data Volume by Category</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>Category</th>
+                                <th class="text-center">Datasets</th>
+                                <th class="text-end">Total Rows</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            {% for item in category_breakdown %}
+                            <tr>
+                                <td class="fw-semibold text-dark">{{ item.category }}</td>
+                                <td class="text-center"><span class="badge bg-primary-subtle text-primary">{{ item.count }}</span></td>
+                                <td class="text-end font-monospace">{{ item.total_rows|default:"0" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-muted text-center py-3">No category data recorded.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom-0 pt-3 pb-2">
+                <h6 class="fw-bold text-dark mb-0"><i class="bi bi-diagram-3 me-2 text-info"></i>Domain Analytics Computation Distribution</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>Urban Domain</th>
+                                <th class="text-end">Model Runs Executed</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            {% for item in domain_breakdown %}
+                            <tr>
+                                <td class="fw-semibold text-dark">{{ item.domain }}</td>
+                                <td class="text-end"><span class="badge bg-info-subtle text-info">{{ item.count }} runs</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="2" class="text-muted text-center py-3">No analytics computations recorded.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Datasets Inventory -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom-0 pt-3 pb-2 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold text-dark mb-0"><i class="bi bi-table me-2 text-primary"></i>Ingested Datasets Registry (Recent 10)</h6>
+                <a href="{% url 'datahub:dataset_list' %}" class="small text-primary text-decoration-none">View All Datasets &rarr;</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>Dataset Title</th>
+                                <th>Category</th>
+                                <th>Municipality</th>
+                                <th>Format</th>
+                                <th>Rows / Cols</th>
+                                <th>Status</th>
+                                <th>Quality / Validated</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            {% for d in datasets %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'datahub:dataset_detail' d.pk %}" class="fw-semibold text-primary text-decoration-none">
+                                        {{ d.title }}
+                                    </a>
+                                </td>
+                                <td><span class="badge bg-secondary-subtle text-secondary">{{ d.get_category_display }}</span></td>
+                                <td>{{ d.city.name|default:"Universal" }}</td>
+                                <td><span class="badge bg-dark-subtle text-dark font-monospace">{{ d.file_type }}</span></td>
+                                <td>{{ d.row_count }} &bull; {{ d.column_count }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if d.status == 'VALIDATED' or d.status == 'CLEANED' %}bg-success-subtle text-success
+                                        {% elif d.status == 'FAILED' %}bg-danger-subtle text-danger
+                                        {% else %}bg-primary-subtle text-primary{% endif %}">
+                                        {{ d.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if d.validation_reports.first %}
+                                        <span class="fw-bold text-success">{{ d.validation_reports.first.quality_score|floatformat:1 }}%</span>
+                                    {% else %}
+                                        <span class="text-muted">Pending Audit</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'datahub:dataset_detail' d.pk %}" class="btn btn-outline-secondary btn-sm py-0 px-2">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="8" class="text-muted text-center py-4">No datasets cataloged.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

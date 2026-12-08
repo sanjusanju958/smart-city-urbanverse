@@ -1,0 +1,503 @@
+/* ==============================================================================
+   UrbanVerse Sections Styles
+   Stats Bar, Workspaces 3D Tilt Cards, Key Features Grid, CTA Banner & Footer
+   ============================================================================== */
+
+/* --------------------------------------------------------------------------
+   Section 3: Floating Stats Bar
+   -------------------------------------------------------------------------- */
+.stats-bar-wrapper {
+  position: relative;
+  margin-top: -50px;
+  margin-bottom: 70px;
+  z-index: 20;
+}
+
+.stats-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 16px 45px rgba(11, 42, 91, 0.08);
+  border: 1px solid rgba(11, 42, 91, 0.06);
+  padding: 32px 28px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  padding: 0 10px;
+}
+
+.stat-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 15%;
+  height: 70%;
+  width: 1px;
+  background-color: var(--border-light);
+}
+
+.stat-number-wrapper {
+  display: inline-flex;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.stat-counter {
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 2.5vw, 2.4rem);
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1;
+}
+
+.stat-suffix {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--green);
+  margin-left: 2px;
+}
+
+.stat-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 2px;
+}
+
+.stat-subtext {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+/* --------------------------------------------------------------------------
+   Section 4: Workspaces for Every Urban Stakeholder
+   -------------------------------------------------------------------------- */
+.workspaces-section {
+  background-color: transparent;
+  padding-bottom: 110px;
+}
+
+.workspaces-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+  perspective: 1200px; /* Enable 3D tilt perspective */
+}
+
+/* 3D Tilt Card Base */
+.workspace-card-wrapper {
+  position: relative;
+  transform-style: preserve-3d;
+  height: 100%;
+}
+
+.workspace-card {
+  position: relative;
+  border-radius: var(--radius-xl);
+  padding: 36px 28px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 12px 30px rgba(11, 42, 91, 0.05);
+  transform-style: preserve-3d;
+  transition: transform 0.1s ease-out, box-shadow 0.25s ease;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.workspace-card:hover {
+  box-shadow: 0 24px 50px rgba(11, 42, 91, 0.12);
+}
+
+/* Moving Glare Highlight Layer */
+.card-glare {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 65%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  z-index: 5;
+}
+
+/* Role Theme Variants */
+.workspace-card.theme-lavender {
+  background: linear-gradient(170deg, #F5F1FF 0%, var(--lavender) 100%);
+  border-color: rgba(124, 58, 237, 0.15);
+}
+
+.workspace-card.theme-sky {
+  background: linear-gradient(170deg, #F0F7FF 0%, var(--sky) 100%);
+  border-color: rgba(2, 132, 199, 0.15);
+}
+
+.workspace-card.theme-mint {
+  background: linear-gradient(170deg, #EDFAF2 0%, var(--mint) 100%);
+  border-color: rgba(5, 150, 105, 0.15);
+}
+
+.workspace-card.theme-peach {
+  background: linear-gradient(170deg, #FFF6ED 0%, var(--peach) 100%);
+  border-color: rgba(234, 88, 12, 0.15);
+}
+
+/* Card Elements with translateZ 3D Lift */
+.card-icon-bubble {
+  width: 58px;
+  height: 58px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: 0 6px 18px rgba(11, 42, 91, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  transform: translateZ(36px);
+  transition: transform var(--transition-fast);
+}
+
+.card-icon-bubble svg {
+  width: 28px;
+  height: 28px;
+}
+
+.theme-lavender .card-icon-bubble svg { color: var(--lavender-accent); }
+.theme-sky .card-icon-bubble svg { color: var(--sky-accent); }
+.theme-mint .card-icon-bubble svg { color: var(--mint-accent); }
+.theme-peach .card-icon-bubble svg { color: var(--peach-accent); }
+
+.card-title {
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 12px;
+  transform: translateZ(24px);
+}
+
+.card-description {
+  font-size: 0.94rem;
+  color: var(--text-body);
+  line-height: 1.55;
+  margin-bottom: 24px;
+  flex-grow: 1;
+  transform: translateZ(18px);
+}
+
+.card-feature-list {
+  list-style: none;
+  margin-bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform: translateZ(20px);
+}
+
+.card-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.feature-check-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--green);
+  flex-shrink: 0;
+}
+
+.card-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--navy);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(11, 42, 91, 0.05);
+  border: 1px solid rgba(11, 42, 91, 0.06);
+  transform: translateZ(28px);
+  transition: all var(--transition-fast);
+}
+
+.card-action-btn:hover {
+  background: var(--navy);
+  color: var(--text-white);
+  box-shadow: 0 8px 22px rgba(11, 42, 91, 0.15);
+  transform: translateZ(32px) translateY(-2px);
+}
+
+.card-action-btn .btn-arrow-icon {
+  transition: transform var(--transition-fast);
+}
+
+.card-action-btn:hover .btn-arrow-icon {
+  transform: translateX(4px);
+}
+
+/* --------------------------------------------------------------------------
+   Section 5: Key Platform Features (6 Columns with Dividers)
+   -------------------------------------------------------------------------- */
+.features-section {
+  background-color: var(--bg-surface);
+  border-top: 1px solid rgba(11, 42, 91, 0.06);
+  border-bottom: 1px solid rgba(11, 42, 91, 0.06);
+  padding: 96px 0;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0;
+  border: 1px solid rgba(11, 42, 91, 0.07);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.feature-col {
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.feature-col:not(:last-child) {
+  border-right: 1px solid rgba(11, 42, 91, 0.07);
+}
+
+.feature-col:hover {
+  background-color: var(--bg-subtle);
+  transform: translateY(-4px);
+}
+
+.feature-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--mint);
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  transition: transform var(--transition-fast), background-color var(--transition-fast);
+}
+
+.feature-col:hover .feature-icon-box {
+  transform: scale(1.1);
+  background-color: var(--green);
+  color: var(--text-white);
+}
+
+.feature-icon-box svg {
+  width: 24px;
+  height: 24px;
+}
+
+.feature-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 10px;
+  line-height: 1.3;
+}
+
+.feature-desc {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Section 6: CTA Banner (Navy Gradient with Skyline Parallax)
+   -------------------------------------------------------------------------- */
+.cta-section {
+  padding: 80px 0 100px 0;
+  background-color: transparent;
+}
+
+.cta-banner {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, var(--navy-light) 100%);
+  box-shadow: 0 20px 50px rgba(11, 42, 91, 0.25);
+  color: var(--text-white);
+  padding: 68px 56px;
+}
+
+/* Skyline background with parallax effect */
+.cta-skyline-bg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url('/static/assets/skyline-banner.webp');
+  background-position: bottom center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: 0.35;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+
+.cta-content-wrapper {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.cta-text-side {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  max-width: 780px;
+}
+
+.cta-leaf-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: rgba(132, 224, 58, 0.15);
+  border: 1px solid rgba(132, 224, 58, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lime);
+  flex-shrink: 0;
+}
+
+.cta-leaf-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.cta-divider {
+  width: 2px;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.cta-heading {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 800;
+  color: var(--text-white);
+  line-height: 1.25;
+}
+
+.cta-heading .lime-brand {
+  color: var(--lime);
+}
+
+.cta-btn-wrapper {
+  flex-shrink: 0;
+}
+
+.btn-cta-green {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 36px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--navy-dark);
+  background-color: var(--lime);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 8px 25px rgba(132, 224, 58, 0.4);
+  transition: all var(--transition-fast);
+}
+
+.btn-cta-green:hover {
+  background-color: #92ec4a;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(132, 224, 58, 0.55);
+}
+
+/* --------------------------------------------------------------------------
+   Site Footer
+   -------------------------------------------------------------------------- */
+.site-footer {
+  background-color: var(--bg-surface);
+  border-top: 1px solid rgba(11, 42, 91, 0.08);
+  padding: 64px 0 36px 0;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+  gap: 48px;
+  margin-bottom: 48px;
+}
+
+.footer-brand-col p {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  margin-top: 14px;
+  max-width: 340px;
+}
+
+.footer-col-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 18px;
+}
+
+.footer-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-link {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  transition: color var(--transition-fast);
+}
+
+.footer-link:hover {
+  color: var(--green);
+}
+
+.footer-bottom {
+  padding-top: 28px;
+  border-top: 1px solid rgba(11, 42, 91, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+

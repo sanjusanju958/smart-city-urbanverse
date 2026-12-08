@@ -1,0 +1,569 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}AI Planning Assistant Workbench — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2">
+    <a href="{% url 'planning:planner_proposal_create' %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-file-earmark-plus me-1"></i>New City Proposal
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Groq Engine Status Banner -->
+    <div class="col-12">
+        <div class="alert {% if is_groq_active %}alert-success{% else %}alert-info{% endif %} border-0 shadow-sm d-flex align-items-start gap-3 p-3 rounded-3 mb-0">
+            <div class="p-2 {% if is_groq_active %}bg-success-subtle text-success{% else %}bg-info-subtle text-info{% endif %} rounded-circle fs-4">
+                <i class="bi bi-cpu"></i>
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                    <h5 class="alert-heading fw-bold mb-0 text-dark">
+                        AI Planning Engine — Generative Urban Intelligence
+                    </h5>
+                    {% if is_groq_active %}
+                        <span class="badge bg-success text-white"><i class="bi bi-check-circle me-1"></i>Groq AI Active &bull; Llama 3.3 70B</span>
+                    {% else %}
+                        <span class="badge bg-primary text-white"><i class="bi bi-layers me-1"></i>Deterministic Staging Mode (Awaiting API Key)</span>
+                    {% endif %}
+                </div>
+                <p class="mb-0 text-secondary small">
+                    Synthesize 10-section municipal development proposals, analyze environmental impacts, and evaluate zoning constraints using the centralized Groq LLM pipeline.
+                    <strong>Notice:</strong> All AI-generated proposals are marked as drafts and must be reviewed, edited, and formally submitted by an authorized Government Planner.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Capabilities Grid -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-grid-fill text-primary me-2"></i>Generative Planning Capabilities (Select to Load Template)
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    {% for cap in capabilities %}
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <div class="card h-100 border rounded-3 p-3 capability-card bg-light bg-opacity-50 hover-shadow transition-all" data-cap-id="{{ cap.id }}" style="cursor: pointer;">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <div class="p-2 bg-primary-subtle text-primary rounded-3 fs-5">
+                                    <i class="bi {{ cap.icon }}"></i>
+                                </div>
+                                <h6 class="fw-bold mb-0 text-dark small">{{ cap.name }}</h6>
+                            </div>
+                            <p class="text-muted small mb-3 flex-grow-1">{{ cap.desc }}</p>
+                            <button type="button" class="btn btn-sm btn-outline-primary w-100 select-cap-btn" data-cap-id="{{ cap.id }}" data-cap-name="{{ cap.name }}">
+                                <i class="bi bi-sliders me-1"></i>Load Scenario
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Planning Scenario Workbench Form -->
+    <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-sliders text-primary me-2"></i>Scenario Parameters
+                </h5>
+                <span class="badge bg-light text-muted border" id="activeCapabilityBadge">Custom Analysis</span>
+            </div>
+            <div class="card-body p-4">
+                <form id="scenarioForm" method="post" action="{% url 'ai_engine:planner_ai_assistant' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="capability" id="capabilityInput" value="proposal_drafting">
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Target Municipality <span class="text-danger">*</span></label>
+                        <select class="form-select form-select-sm" name="city_id" id="scenarioCity" required>
+                            <option value="">Select target city...</option>
+                            {% for c in cities %}
+                                <option value="{{ c.id }}" data-name="{{ c.name }}" data-state="{{ c.state }}">{{ c.name }}, {{ c.state }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Project Sector / Category <span class="text-danger">*</span></label>
+                        <select class="form-select form-select-sm" name="category" id="scenarioCategory" required>
+                            <option value="INFRASTRUCTURE">Infrastructure & Public Works</option>
+                            <option value="TRANSPORTATION" selected>Transportation & Transit</option>
+                            <option value="SUSTAINABILITY">Sustainability & Climate Resilience</option>
+                            <option value="HOUSING">Affordable Housing & Urban Shelter</option>
+                            <option value="COMMERCIAL">Commercial & Economic Zones</option>
+                            <option value="PUBLIC_SPACE">Public Parks & Urban Canopy</option>
+                            <option value="SMART_CITY">Smart City IoT & Digital Governance</option>
+                            <option value="UTILITIES">Water, Power & Utility Grids</option>
+                            <option value="HERITAGE">Heritage Preservation & Culture</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Proposal Working Title <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control form-control-sm" name="title" id="scenarioTitle" placeholder="e.g., Downtown Multi-Modal Transit Hub & BRT Corridor" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Specific Urban Problem Statement <span class="text-danger">*</span></label>
+                        <textarea class="form-control form-control-sm" name="problem_statement" id="scenarioProblem" rows="3" placeholder="Describe the acute municipal bottleneck, congestion severity, or infrastructure deficit..." required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Proposed Strategic Interventions</label>
+                        <textarea class="form-control form-control-sm" name="proposed_strategies" id="scenarioStrategies" rows="3" placeholder="Outline proposed physical, digital, and policy solutions..."></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="btnResetScenario">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm" id="btnSynthesize">
+                            <i class="bi bi-stars me-1"></i>Synthesize Scenario
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Output Synthesis & Transfer Console -->
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm h-100 d-flex flex-column">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-lightning-charge-fill text-warning me-2"></i>Synthesized 10-Section Proposal Draft
+                </h5>
+                <span class="badge bg-warning-subtle text-dark border small" id="synthesisStatusBadge">
+                    <i class="bi bi-robot me-1"></i>AI-Generated Draft (Pending Review)
+                </span>
+            </div>
+            <div class="card-body p-4 flex-grow-1 d-flex flex-column">
+                <!-- Loading State -->
+                <div class="text-center py-5" id="synthesisLoading" style="display: none;">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h6 class="fw-bold text-dark">Synthesizing Proposal with Groq AI...</h6>
+                    <p class="small text-muted mb-0">Analyzing urban topography, demographic constraints, and generating 10 structured sections.</p>
+                </div>
+
+                <!-- Empty Placeholder -->
+                <div class="text-center py-5 text-muted" id="emptyPlaceholder">
+                    <i class="bi bi-chat-square-quote fs-1 text-secondary opacity-50 mb-3 d-block"></i>
+                    <h6 class="fw-bold mb-1">No Proposal Draft Generated Yet</h6>
+                    <p class="small mb-0">Select a capability above or fill in scenario parameters to generate a 10-section proposal draft.</p>
+                </div>
+
+                <!-- Content Preview (10 Structured Sections) -->
+                <div class="overflow-auto flex-grow-1" id="contentPreview" style="display: none; max-height: 520px;">
+                    <div class="p-3 bg-light rounded-3 border mb-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h5 class="h6 fw-bold text-primary mb-1" id="previewTitle"></h5>
+                                <div class="d-flex gap-2">
+                                    <span class="badge bg-light text-dark border small" id="previewCity"></span>
+                                    <span class="badge bg-primary-subtle text-primary border small" id="previewCategory"></span>
+                                </div>
+                            </div>
+                            <span class="badge bg-warning-subtle text-dark small border">
+                                <i class="bi bi-pencil me-1"></i>Draft Mode
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 10 Structured Proposal Sections Accordion -->
+                    <div class="accordion accordion-flush border rounded-3 mb-3" id="proposalSectionsAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingOne">
+                                <button class="accordion-button py-2 small fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true">
+                                    1. Executive Summary
+                                </button>
+                            </h2>
+                            <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#proposalSectionsAccordion">
+                                <div class="accordion-body small text-secondary bg-white" id="sec_executive_summary"></div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingTwo">
+                                <button class="accordion-button py-2 small fw-bold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                    2. Existing Problem & Bottlenecks
+                                </button>
+                            </h2>
+                            <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#proposalSectionsAccordion">
+                                <div class="accordion-body small text-secondary bg-white" id="sec_existing_problem"></div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingThree">
+                                <button class="accordion-button py-2 small fw-bold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                    3. Proposed Solution
+                                </button>
+                            </h2>
+                            <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#proposalSectionsAccordion">
+                                <div class="accordion-body small text-secondary bg-white" id="sec_proposed_solution"></div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingFour">
+                                <button class="accordion-button py-2 small fw-bold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour">
+                                    4. Infrastructure Requirements
+                                </button>
+                            </h2>
+                            <div id="collapseFour" class="accordion-collapse collapse" data-bs-parent="#proposalSectionsAccordion">
+                                <div class="accordion-body small text-secondary bg-white" id="sec_infrastructure_requirements"></div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingFive">
+                                <button class="accordion-button py-2 small fw-bold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive">
+                                    5. Environmental Impact Assessment
+                                </button>
+                            </h2>
+                            <div id="collapseFive" class="accordion-collapse collapse" data-bs-parent="#proposalSectionsAccordion">
+                                <div class="accordion-body small text-secondary bg-white" id="sec_environmental_impact"></div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingSix">
+                                <button class="accordion-button py-2 small fw-bold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSix">
+                                    6. Estimated Implementation Timeline
+                                </button>
+                            </h2>
+                            <div id="collapseSix" class="accordion-collapse collapse" data-bs-parent="#proposalSectionsAccordion">
+                                <div class="accordion-body small text-secondary bg-white" id="sec_estimated_timeline"></div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingSeven">
+                                <button class="accordion-button py-2 small fw-bold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSeven">
+                                    7. Expected Outcomes & Civic KPIs
+                                </button>
+                            </h2>
+                            <div id="collapseSeven" class="accordion-collapse collapse" data-bs-parent="#proposalSectionsAccordion">
+                                <div class="accordion-body small text-secondary bg-white" id="sec_expected_outcomes"></div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingEight">
+                                <button class="accordion-button py-2 small fw-bold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEight">
+                                    8. Risks, Constraints & Mitigation
+                                </button>
+                            </h2>
+                            <div id="collapseEight" class="accordion-collapse collapse" data-bs-parent="#proposalSectionsAccordion">
+                                <div class="accordion-body small text-secondary bg-white" id="sec_risks_and_constraints"></div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingNine">
+                                <button class="accordion-button py-2 small fw-bold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseNine">
+                                    9. Sustainability Considerations
+                                </button>
+                            </h2>
+                            <div id="collapseNine" class="accordion-collapse collapse" data-bs-parent="#proposalSectionsAccordion">
+                                <div class="accordion-body small text-secondary bg-white" id="sec_sustainability_considerations"></div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingTen">
+                                <button class="accordion-button py-2 small fw-bold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTen">
+                                    10. Recommended Next Steps
+                                </button>
+                            </h2>
+                            <div id="collapseTen" class="accordion-collapse collapse" data-bs-parent="#proposalSectionsAccordion">
+                                <div class="accordion-body small text-secondary bg-white" id="sec_recommended_next_steps"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button: Transfer to City Proposal -->
+                <div class="mt-auto pt-2 border-top">
+                    <button type="button" class="btn btn-success w-100 py-2 fw-semibold" id="btnTransferProposal" disabled>
+                        <i class="bi bi-file-earmark-arrow-up me-2"></i>Transfer to City Planning Proposal Draft
+                    </button>
+                    <div class="form-text text-center text-muted small mt-1">
+                        Opens the formal proposal editor with these 10 structured sections prefilled. Does not automatically publish or approve.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    let currentProposalData = null;
+
+    const templates = {
+        "problem_analysis": {
+            name: "Urban Problem Analysis",
+            category: "TRANSPORTATION",
+            title: "Corridor Arterial Decongestion & Transit Priority System",
+            problem: "Peak hour vehicle throughput on central arterial spans exceeds capacity by 42%, inducing widespread secondary gridlock, air particulate accumulation (PM2.5 > 140µg/m³), and severe commuter delays.",
+            strategies: "Deploy automated traffic signal synchronisation, designated arterial bus lanes, and adaptive pedestrian signal timing across 14 high-density intersections."
+        },
+        "proposal_drafting": {
+            name: "Development Proposal Drafting",
+            category: "SMART_CITY",
+            title: "Integrated Municipal Urban Sensor & Surveillance Matrix",
+            problem: "Municipal utility departments operate in disparate siloes without real-time telemetry on water distribution pressure, flood sensors, or ambient environmental monitoring.",
+            strategies: "Establish an unified IoT sensor telemetry network transmitting low-latency telemetry to the central municipal command center for predictive operations."
+        },
+        "objective_suggestions": {
+            name: "Planning Objective Suggestions",
+            category: "PUBLIC_SPACE",
+            title: "Neighborhood Green Corridor & Pocket Park Network",
+            problem: "Under-resourced residential wards lack access to quality public open green spaces within an 800m walking radius, exacerbating urban heat island effects.",
+            strategies: "Reclaim underutilized municipal rights-of-way and vacant land parcels to construct 6 networked pocket parks featuring indigenous canopy trees and bio-swales."
+        },
+        "strategy_recommendations": {
+            name: "Strategy Recommendations",
+            category: "INFRASTRUCTURE",
+            title: "Inter-Modal Logistics & Peripheral Freight Bypass Ring",
+            problem: "Heavy interstate freight vehicles enter downtown commercial roads during daylight hours, creating pavement degradation and localized nitrogen dioxide (NO2) spikes.",
+            strategies: "Construct a peripheral freight bypass corridor with direct arterial interchanges and automated weight-in-motion check stations."
+        },
+        "budget_timeline": {
+            name: "Budget & Timeline Considerations",
+            category: "UTILITIES",
+            title: "Subsurface Potable Water Main Replacement & SCADA Telemetry",
+            problem: "Aging cast-iron water distribution networks suffer from an estimated 31% non-revenue water loss via underground ruptures and pressure drops.",
+            strategies: "Replace legacy mains with corrosion-resistant HDPE piping, paired with acoustic leak-detection sensors and automated pressure-reducing valves."
+        },
+        "project_summary": {
+            name: "Project Summary Generation",
+            category: "HOUSING",
+            title: "Mixed-Income Transit-Oriented Redevelopment Precinct",
+            problem: "Rapid urbanization has escalated suburban sprawl and increased housing unaffordability within 2km of metropolitan commuter rail hubs.",
+            strategies: "Enact inclusionary zoning overlays authorizing 35% density bonuses for developments reserving at least 25% of units for affordable workforce housing."
+        },
+        "infrastructure_rec": {
+            name: "Infrastructure Recommendations",
+            category: "COMMERCIAL",
+            title: "Municipal Innovation District & Clean-Tech Incubator",
+            problem: "Deindustrialized brownfield districts adjacent to the riverfront remain economically dormant, lacking high-bandwidth fiber and clean power feeds.",
+            strategies: "Rehabilitate brownfield parcels with high-speed municipal broadband, rooftop solar microgrids, and flexible zoning for clean-tech laboratories."
+        },
+        "sustainability_strategies": {
+            name: "Sustainable Development Strategies",
+            category: "SUSTAINABILITY",
+            title: "Urban Sponge City Stormwater Drainage & Wetland Restoration",
+            problem: "Urban hardscaping has eliminated natural infiltration basins, leading to severe localized monsoon flooding and street inundation.",
+            strategies: "Construct interconnected bio-retention swales, permeable pavers, and restore 4.5 hectares of degraded wetlands."
+        },
+        "risk_assessment": {
+            name: "Risks & Constraints Analysis",
+            category: "INFRASTRUCTURE",
+            title: "Coastal Barrier & Climate Inundation Protection Ring",
+            problem: "Low-lying coastal municipal wards face increasing storm surge inundation risks and saltwater intrusion into municipal aquifers.",
+            strategies: "Deploy reinforced seawall revetments, mangrove restoration belts, and dual-purpose tidal check gates."
+        },
+        "roadmap_generation": {
+            name: "Implementation Roadmap",
+            category: "TRANSPORTATION",
+            title: "Metropolitan Electric Bus Transition & Fast-Charging Network",
+            problem: "Diesel bus fleets account for 38% of municipal transit emissions and face rising maintenance expenditures due to fleet age.",
+            strategies: "Phase out 200 legacy diesel buses in favor of battery-electric transit vehicles with 12 depot fast-charging hubs."
+        }
+    };
+
+    // Capability Card Selection
+    document.querySelectorAll(".capability-card, .select-cap-btn").forEach(el => {
+        el.addEventListener("click", function(e) {
+            e.stopPropagation();
+            const capId = this.getAttribute("data-cap-id");
+            if (templates[capId]) {
+                const t = templates[capId];
+                document.getElementById("scenarioCategory").value = t.category;
+                document.getElementById("scenarioTitle").value = t.title;
+                document.getElementById("scenarioProblem").value = t.problem;
+                document.getElementById("scenarioStrategies").value = t.strategies;
+                document.getElementById("activeCapabilityBadge").innerText = t.name;
+                document.getElementById("capabilityInput").value = capId;
+                
+                // Highlight selected card
+                document.querySelectorAll(".capability-card").forEach(c => c.classList.remove("border-primary", "bg-primary-subtle"));
+                const parentCard = this.closest(".capability-card") || this;
+                parentCard.classList.add("border-primary", "bg-primary-subtle");
+
+                // Auto-select first city if not selected
+                const citySelect = document.getElementById("scenarioCity");
+                if (!citySelect.value && citySelect.options.length > 1) {
+                    citySelect.selectedIndex = 1;
+                }
+            }
+        });
+    });
+
+    // Reset Scenario
+    document.getElementById("btnResetScenario").addEventListener("click", function() {
+        document.getElementById("scenarioForm").reset();
+        document.getElementById("activeCapabilityBadge").innerText = "Custom Analysis";
+        document.getElementById("capabilityInput").value = "proposal_drafting";
+        document.getElementById("contentPreview").style.display = "none";
+        document.getElementById("emptyPlaceholder").style.display = "block";
+        document.getElementById("btnTransferProposal").disabled = true;
+        currentProposalData = null;
+    });
+
+    // Synthesize Scenario Button Click
+    document.getElementById("btnSynthesize").addEventListener("click", function() {
+        const citySelect = document.getElementById("scenarioCity");
+        const cityId = citySelect.value;
+        const cityName = citySelect.options[citySelect.selectedIndex]?.text || "Universal Municipality";
+        const category = document.getElementById("scenarioCategory").value;
+        const title = document.getElementById("scenarioTitle").value.trim();
+        const problem = document.getElementById("scenarioProblem").value.trim();
+        const strategies = document.getElementById("scenarioStrategies").value.trim();
+        const capability = document.getElementById("capabilityInput").value;
+
+        if (!cityId) {
+            alert("Please select a target municipality.");
+            citySelect.focus();
+            return;
+        }
+        if (!title) {
+            alert("Please provide a proposal working title.");
+            document.getElementById("scenarioTitle").focus();
+            return;
+        }
+        if (!problem) {
+            alert("Please describe the specific urban problem statement.");
+            document.getElementById("scenarioProblem").focus();
+            return;
+        }
+
+        // Show loading state
+        document.getElementById("emptyPlaceholder").style.display = "none";
+        document.getElementById("contentPreview").style.display = "none";
+        document.getElementById("synthesisLoading").style.display = "block";
+        document.getElementById("btnTransferProposal").disabled = true;
+
+        // POST request to backend view
+        const formData = new FormData();
+        formData.append("city_id", cityId);
+        formData.append("category", category);
+        formData.append("title", title);
+        formData.append("problem_statement", problem);
+        formData.append("proposed_strategies", strategies);
+        formData.append("capability", capability);
+
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        fetch("{% url 'ai_engine:planner_ai_assistant' %}", {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": csrfToken,
+                "X-Requested-With": "XMLHttpRequest"
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("synthesisLoading").style.display = "none";
+
+            if (data.success && data.proposal) {
+                currentProposalData = {
+                    title: title,
+                    city_id: cityId,
+                    category: category,
+                    proposal: data.proposal,
+                    problem: problem,
+                    strategies: strategies
+                };
+
+                // Render into header preview
+                document.getElementById("previewTitle").innerText = title;
+                document.getElementById("previewCity").innerText = cityName;
+                document.getElementById("previewCategory").innerText = category;
+
+                // Render all 10 sections
+                const p = data.proposal;
+                document.getElementById("sec_executive_summary").innerText = p.executive_summary || "—";
+                document.getElementById("sec_existing_problem").innerText = p.existing_problem || problem;
+                document.getElementById("sec_proposed_solution").innerText = p.proposed_solution || strategies;
+                document.getElementById("sec_infrastructure_requirements").innerText = p.infrastructure_requirements || "—";
+                document.getElementById("sec_environmental_impact").innerText = p.environmental_impact || "—";
+                document.getElementById("sec_estimated_timeline").innerText = p.estimated_timeline || "—";
+                document.getElementById("sec_expected_outcomes").innerText = p.expected_outcomes || "—";
+                document.getElementById("sec_risks_and_constraints").innerText = p.risks_and_constraints || "—";
+                document.getElementById("sec_sustainability_considerations").innerText = p.sustainability_considerations || "—";
+                document.getElementById("sec_recommended_next_steps").innerText = p.recommended_next_steps || "—";
+
+                document.getElementById("contentPreview").style.display = "block";
+                document.getElementById("btnTransferProposal").disabled = false;
+
+                if (window.UrbanVerseSuccessAnimation) {
+                    window.UrbanVerseSuccessAnimation.play({
+                        initialLabel: 'AI INFERENCE',
+                        successLabel: 'Completed',
+                        subtext: 'Groq LPU synthesizing 10-section proposal...',
+                        successSubtext: '10-section proposal draft synthesized',
+                        duration: 1000,
+                        holdDuration: 1300,
+                        onComplete: () => {
+                            const previewEl = document.getElementById("contentPreview");
+                            if (previewEl) previewEl.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    });
+                }
+
+                if (data.warning) {
+                    console.info("AI Notice:", data.warning);
+                }
+            } else {
+                alert("Proposal synthesis failed: " + (data.warning || "Unknown error"));
+                document.getElementById("emptyPlaceholder").style.display = "block";
+            }
+        })
+        .catch(err => {
+            document.getElementById("synthesisLoading").style.display = "none";
+            document.getElementById("emptyPlaceholder").style.display = "block";
+            alert("Error communicating with AI Planning Assistant: " + err);
+        });
+    });
+
+    // Transfer to City Planning Proposal Draft
+    document.getElementById("btnTransferProposal").addEventListener("click", function() {
+        if (!currentProposalData) return;
+
+        const p = currentProposalData.proposal;
+        const combinedDescription = (p.executive_summary || "") + "\n\n" + (p.proposed_solution || "");
+        const combinedObjectives = (p.expected_outcomes || "") + "\n\nSustainability: " + (p.sustainability_considerations || "");
+
+        const params = new URLSearchParams({
+            city: currentProposalData.city_id,
+            category: currentProposalData.category,
+            title: currentProposalData.title,
+            problem_statement: p.existing_problem || currentProposalData.problem,
+            description: combinedDescription,
+            objectives: combinedObjectives,
+            proposed_strategies: p.proposed_solution || currentProposalData.strategies,
+            target_benefits: p.expected_outcomes || ""
+        });
+
+        window.location.href = "{% url 'planning:planner_proposal_create' %}?" + params.toString();
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,283 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Notifications Center — UrbanVerse Smart City Platform{% endblock %}
+
+{% block extra_css %}
+<style>
+.notif-container-card {
+    background-color: var(--admin-bg-surface);
+    border: 1px solid var(--admin-border-light);
+    border-radius: var(--admin-radius-lg);
+    box-shadow: var(--admin-shadow-sm);
+    overflow: hidden;
+}
+
+.notif-card-item {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--admin-border-light);
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background-color: #FFFFFF;
+    transition: background-color 0.18s ease;
+    position: relative;
+}
+
+.notif-card-item:last-child {
+    border-bottom: none;
+}
+
+.notif-card-item:hover {
+    background-color: rgba(241, 245, 249, 0.55);
+}
+
+.notif-card-item.unread {
+    background-color: rgba(22, 163, 74, 0.035);
+    border-left: 4px solid var(--admin-green);
+}
+
+.notif-icon-bubble {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    border-radius: var(--admin-radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.notif-bubble-success {
+    background-color: #DCFCE7;
+    color: var(--admin-green);
+}
+
+.notif-bubble-warning {
+    background-color: var(--admin-peach);
+    color: var(--admin-peach-accent);
+}
+
+.notif-bubble-danger {
+    background-color: #FEE2E2;
+    color: #DC2626;
+}
+
+.notif-bubble-info {
+    background-color: var(--admin-sky);
+    color: var(--admin-sky-accent);
+}
+
+.notif-title {
+    font-family: var(--admin-font-heading);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--admin-navy) !important;
+    margin-bottom: 0;
+}
+
+.notif-time {
+    font-size: 0.75rem;
+    color: var(--admin-text-light);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.notif-message {
+    color: var(--admin-text-body);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    margin-top: 4px;
+    margin-bottom: 10px;
+}
+</style>
+{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex align-items-center gap-2">
+    {% if unread_total > 0 %}
+        <form method="post" action="{% url 'core:notification_mark_read' %}" class="m-0 p-0">
+            {% csrf_token %}
+            <input type="hidden" name="mark_all" value="true">
+            <button type="submit" class="btn btn-admin-primary btn-sm d-inline-flex align-items-center gap-2">
+                <i data-lucide="check-check" style="width: 16px; height: 16px;"></i>
+                <span>Mark All as Read</span>
+            </button>
+        </form>
+    {% endif %}
+    <a href="{% url 'accounts:role_redirect' %}" class="btn btn-admin-secondary btn-sm d-inline-flex align-items-center gap-2">
+        <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+        <span>Dashboard</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Filter Tabs Bar -->
+    <div class="col-12">
+        <div class="admin-card mb-0">
+            <div class="card-body p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <ul class="admin-nav-pills">
+                    <li class="nav-item">
+                        <a class="nav-link {% if filter_type != 'unread' %}active{% endif %}" href="{% url 'core:notifications' %}?filter=all">
+                            <i data-lucide="bell" style="width: 15px; height: 15px;"></i>
+                            <span>All Notifications</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if filter_type == 'unread' %}active{% endif %}" href="{% url 'core:notifications' %}?filter=unread">
+                            <i data-lucide="bell-ring" style="width: 15px; height: 15px;"></i>
+                            <span>Unread Only</span>
+                            {% if unread_total > 0 %}
+                                <span class="badge-admin badge-admin-danger ms-1" style="font-size: 0.72rem; padding: 2px 7px;">{{ unread_total }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge-admin badge-admin-info font-monospace">
+                        <i data-lucide="shield-check" style="width: 13px; height: 13px;"></i>
+                        <span>In-App Alerts</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications List Card -->
+    <div class="col-12">
+        <div class="admin-card">
+            <div class="admin-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <h3 class="admin-card-title mb-0">
+                        <i data-lucide="inbox" style="width: 18px; height: 18px; color: var(--admin-green);"></i>
+                        <span>Notification Feed</span>
+                    </h3>
+                    {% if unread_total > 0 %}
+                        <span class="badge-admin badge-admin-danger font-monospace">
+                            {{ unread_total }} Unread
+                        </span>
+                    {% else %}
+                        <span class="badge-admin badge-admin-success font-monospace">
+                            All Caught Up
+                        </span>
+                    {% endif %}
+                </div>
+                {% if page_obj.paginator.count %}
+                    <span class="text-muted small">
+                        Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} alerts
+                    </span>
+                {% endif %}
+            </div>
+
+            <div class="card-body p-0">
+                <div class="d-flex flex-column">
+                    {% for notif in notifications %}
+                        <div class="notif-card-item {% if not notif.is_read %}unread{% endif %}">
+                            <!-- Icon Bubble -->
+                            {% if notif.notification_type == 'success' %}
+                                <div class="notif-icon-bubble notif-bubble-success">
+                                    <i data-lucide="check-circle-2" style="width: 20px; height: 20px;"></i>
+                                </div>
+                            {% elif notif.notification_type == 'warning' %}
+                                <div class="notif-icon-bubble notif-bubble-warning">
+                                    <i data-lucide="alert-triangle" style="width: 20px; height: 20px;"></i>
+                                </div>
+                            {% elif notif.notification_type == 'danger' %}
+                                <div class="notif-icon-bubble notif-bubble-danger">
+                                    <i data-lucide="alert-octagon" style="width: 20px; height: 20px;"></i>
+                                </div>
+                            {% else %}
+                                <div class="notif-icon-bubble notif-bubble-info">
+                                    <i data-lucide="info" style="width: 20px; height: 20px;"></i>
+                                </div>
+                            {% endif %}
+
+                            <!-- Content Area -->
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-1">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <h6 class="notif-title">{{ notif.title }}</h6>
+                                        {% if not notif.is_read %}
+                                            <span class="badge-admin badge-admin-primary" style="font-size: 0.68rem; padding: 2px 8px;">
+                                                New
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    <span class="notif-time">
+                                        <i data-lucide="clock" style="width: 12px; height: 12px;"></i>
+                                        {{ notif.created_at|timesince }} ago
+                                    </span>
+                                </div>
+                                <p class="notif-message">{{ notif.message }}</p>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    {% if notif.link %}
+                                        <a href="{{ notif.link }}" class="btn btn-admin-outline btn-sm d-inline-flex align-items-center gap-1" style="padding: 4px 12px; font-size: 0.78rem;">
+                                            <span>View Related Record</span>
+                                            <i data-lucide="arrow-right" style="width: 13px; height: 13px;"></i>
+                                        </a>
+                                    {% endif %}
+                                    {% if not notif.is_read %}
+                                        <form method="post" action="{% url 'core:notification_mark_read' %}" class="d-inline m-0 p-0">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="notification_id" value="{{ notif.id }}">
+                                            <button type="submit" class="btn btn-admin-secondary btn-sm d-inline-flex align-items-center gap-1" style="padding: 4px 12px; font-size: 0.78rem;">
+                                                <i data-lucide="check" style="width: 13px; height: 13px;"></i>
+                                                <span>Mark Read</span>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="p-5 text-center">
+                            <div class="notif-icon-bubble notif-bubble-info mx-auto mb-3" style="width: 56px; height: 56px; border-radius: var(--admin-radius-lg);">
+                                <i data-lucide="bell-off" style="width: 26px; height: 26px;"></i>
+                            </div>
+                            <h5 class="fw-bold mb-1" style="font-family: var(--admin-font-heading); color: var(--admin-navy);">No notifications found</h5>
+                            <p class="text-muted small mb-0">You're all caught up! There are no {% if filter_type == 'unread' %}unread{% endif %} alerts or pending notices at this time.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Unified Admin Pagination -->
+                {% if page_obj.has_other_pages %}
+                    <div class="admin-pagination">
+                        <span class="small text-muted">
+                            Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                        <ul class="pagination pagination-sm mb-0">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&filter={{ filter_type }}">&laquo; Previous</a>
+                                </li>
+                            {% endif %}
+                            <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&filter={{ filter_type }}">Next &raquo;</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+    }
+});
+</script>
+{% endblock %}

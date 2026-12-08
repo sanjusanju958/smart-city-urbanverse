@@ -1,0 +1,132 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}{{ page_title }} — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex align-items-center gap-2">
+    <a href="{% url 'accounts:viewer_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+    </a>
+    <a href="{% url 'analytics:viewer_analytics' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-bar-chart me-1"></i>Urban Analytics
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Filter Bar -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-3">
+                <form method="get" class="row g-2 align-items-center">
+                    <div class="col-12 col-md-8">
+                        <label class="form-label small fw-semibold text-secondary mb-1">Filter by Recommendation Category</label>
+                        <select name="type" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">All Categories</option>
+                            {% for code, label in insight_types %}
+                                <option value="{{ code }}" {% if type_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4 d-flex justify-content-md-end align-self-end">
+                        <a href="{% url 'ai_engine:viewer_recommendations' %}" class="btn btn-outline-secondary btn-sm w-100">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Reset Filters
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold text-dark mb-0">
+            <i class="bi bi-stars text-warning me-2"></i>Authorized AI Recommendations & Community Insights
+            <span class="badge bg-secondary ms-1">{{ total_count }}</span>
+        </h6>
+        <span class="badge bg-warning-subtle text-dark border small">Civic Intelligence Briefs</span>
+    </div>
+
+    <!-- Recommendations Cards -->
+    {% for rec in recommendations %}
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom-0 pt-3 pb-0 d-flex justify-content-between align-items-center">
+                <span class="badge 
+                    {% if rec.insight_type == 'RECOMMENDATION' %}bg-success-subtle text-success
+                    {% elif rec.insight_type == 'TREND' %}bg-primary-subtle text-primary
+                    {% elif rec.insight_type == 'ANOMALY' %}bg-danger-subtle text-danger
+                    {% else %}bg-info-subtle text-info{% endif %}">
+                    <i class="bi 
+                        {% if rec.insight_type == 'RECOMMENDATION' %}bi-check-circle
+                        {% elif rec.insight_type == 'TREND' %}bi-graph-up
+                        {% elif rec.insight_type == 'ANOMALY' %}bi-exclamation-triangle
+                        {% else %}bi-lightbulb{% endif %} me-1"></i>
+                    {{ rec.get_insight_type_display }}
+                </span>
+                <span class="badge bg-light text-muted border small">{{ rec.created_at|date:"M d, Y" }}</span>
+            </div>
+            <div class="card-body p-3">
+                <h5 class="h6 fw-bold text-dark mb-2">{{ rec.title }}</h5>
+                <p class="small text-secondary mb-3">{{ rec.description }}</p>
+
+                {% if rec.policy_implication %}
+                <div class="p-2 bg-light rounded-2 border-start border-3 border-warning small mb-3">
+                    <strong class="text-dark d-block">Public Policy Consideration:</strong>
+                    <span class="text-muted">{{ rec.policy_implication }}</span>
+                </div>
+                {% endif %}
+
+                {% if rec.metric_reference %}
+                <div class="small text-muted font-monospace">
+                    <i class="bi bi-tag me-1"></i>{{ rec.metric_reference }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-light border-0 py-2 px-3 small text-muted d-flex justify-content-between">
+                <span>Confidence Rating</span>
+                <span class="fw-bold text-success">{% widthratio rec.confidence_score 1 100 %}% Verified</span>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm text-center py-5">
+            <div class="card-body">
+                <i class="bi bi-stars text-muted fs-1 mb-3"></i>
+                <h5 class="fw-bold text-dark">No AI Recommendations Published</h5>
+                <p class="text-secondary small mb-3">No public policy recommendations have been published for citizen transparency under this filter.</p>
+                <a href="{% url 'ai_engine:viewer_recommendations' %}" class="btn btn-warning btn-sm text-dark">Clear Filters</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="col-12">
+        <nav aria-label="Recommendations Pagination">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if type_filter %}&type={{ type_filter }}{% endif %}">Previous</a>
+                    </li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}{% if type_filter %}&type={{ type_filter }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if type_filter %}&type={{ type_filter }}{% endif %}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign In — UrbanVerse Smart City Platform{% endblock %}
+
+{% block extra_head %}
+<!-- Realistic Falling Dry Autumn Leaves Styles -->
+<link rel="stylesheet" href="{% static 'css/falling_leaves.css' %}">
+<!-- GSAP 3.12 for 3D Logo Flight & Landing Sequences -->
+<link rel="stylesheet" href="{% static 'css/login.css' %}">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- ==========================================================================
+     1. FULL-SCREEN LOGOUT 3D LOGO LOADING OVERLAY
+     Displays full-screen loading upon logout, then lands directly into login page.
+     ========================================================================== -->
+<div id="logout-fullscreen-loader" class="logout-fullscreen-loader" style="{% if not play_full_intro %}display: none;{% endif %}" data-play-full="{{ play_full_intro|yesno:'true,false' }}">
+    <!-- Floating Faint Green/Teal Particles Canvas -->
+    <canvas class="loader-particles-canvas" id="loader-particles-canvas"></canvas>
+
+    <div class="loader-center-content">
+        <!-- 3D Logo Stage in Center Screen -->
+        <div class="fullscreen-logo-stage" id="fullscreen-logo-stage">
+            <!-- Ground Landing Effects (Shadow, Ripple Pulse & Sparks) -->
+            <div class="landing-ground-effect">
+                <div class="landing-shadow" id="landing-shadow"></div>
+                <div class="landing-ripple" id="landing-ripple"></div>
+                <div class="landing-sparks-container" id="landing-sparks"></div>
+            </div>
+
+            <!-- 3D Logo Element (Layered Architecture) -->
+            <div class="logo-3d-wrapper" id="logo-3d-wrapper">
+                <!-- 1. Circular Smart City Graphic + Swoosh Layer -->
+                <div class="logo-layer logo-layer-emblem" id="logo-layer-emblem">
+                    <picture>
+                        <source srcset="{% static 'assets/logo-emblem.webp' %}" type="image/webp">
+                        <img src="{% static 'assets/logo-emblem.png' %}" alt="UrbanVerse Emblem">
+                    </picture>
+                </div>
+                <!-- 2. Wordmark Layer -->
+                <div class="logo-layer logo-layer-wordmark" id="logo-layer-wordmark">
+                    <picture>
+                        <source srcset="{% static 'assets/logo-wordmark.webp' %}" type="image/webp">
+                        <img src="{% static 'assets/logo-wordmark.png' %}" alt="UrbanVerse Wordmark">
+                    </picture>
+                </div>
+                <!-- 3. Tagline Layer -->
+                <div class="logo-layer logo-layer-tagline" id="logo-layer-tagline">
+                    <picture>
+                        <source srcset="{% static 'assets/logo-tagline.webp' %}" type="image/webp">
+                        <img src="{% static 'assets/logo-tagline.png' %}" alt="AI-Powered Smart City Platform">
+                    </picture>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full-screen Loading Status Bar -->
+        <div class="loader-status-container" id="loader-status">
+            <div class="loader-status-text">
+                <span class="loader-title" id="loader-status-title">Session Ended Securely</span>
+                <span class="loader-subtitle" id="loader-status-subtitle">Landing in Workspace Login...</span>
+            </div>
+            <div class="loader-progress-track">
+                <div class="loader-progress-bar" id="loader-progress-bar"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================================================
+     2. CLEAN LOGIN PAGE (NO LOGO AT TOP OF PAGE - BEAUTIFULLY CENTERED CARD)
+     ========================================================================== -->
+<div class="login-universe-wrapper" id="login-intro-container" data-play-full="{{ play_full_intro|yesno:'true,false' }}">
+    <!-- Falling Autumn Leaves Canvas Overlay -->
+    <canvas id="falling-leaves-canvas" class="falling-leaves-canvas" aria-hidden="true"></canvas>
+
+    <!-- Floating Faint Green/Teal Particles Canvas -->
+    <canvas class="particles-bg-canvas" id="particles-bg-canvas"></canvas>
+
+    <!-- Top-Right Floating Return to Home Button -->
+    <a href="/" class="btn-floating-home" title="Return to UrbanVerse Landing Page">
+        <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+        <span>Back to UrbanVerse Home</span>
+    </a>
+
+    <!-- Centered Glassmorphism Login Card -->
+    <div class="login-card-container">
+        <div class="login-glass-card" id="login-glass-card">
+            <!-- Clean Brand Header INSIDE Card (Consistent with Register Page) -->
+            <div class="card-brand-header">
+                <a href="/" class="card-brand-logo-wrap" title="UrbanVerse Home">
+                    <picture>
+                        <source srcset="{% static 'assets/logo-full.webp' %}" type="image/webp">
+                        <img src="{% static 'assets/logo-full.png' %}" alt="UrbanVerse Logo" class="card-brand-logo-img">
+                    </picture>
+                </a>
+                <h1 class="card-brand-title">Workspace Sign In</h1>
+                <p class="card-brand-subtitle">Municipal Intelligence &amp; Smart City Operations</p>
+            </div>
+
+            <!-- Development Demo Accounts Quick-Fill Box -->
+            <div class="demo-accounts-panel">
+                <div class="demo-header-bar">
+                    <span class="demo-tag">Quick Demo Sign-In</span>
+                    <span class="demo-pill-badge">1-Click Fill</span>
+                </div>
+                <div class="demo-grid-2x2">
+                    <button type="button" class="btn-demo-pill demo-admin" data-email="admin@urbanverse.local" data-pass="AdminPass2026!" title="Fill Administrator Credentials">
+                        <span>👑</span> <span>Admin</span>
+                    </button>
+                    <button type="button" class="btn-demo-pill demo-planner" data-email="planner@urbanverse.local" data-pass="PlannerPass2026!" title="Fill Government Planner Credentials">
+                        <span>🗺️</span> <span>Planner</span>
+                    </button>
+                    <button type="button" class="btn-demo-pill demo-analyst" data-email="analyst@urbanverse.local" data-pass="AnalystPass2026!" title="Fill Urban Analyst Credentials">
+                        <span>📊</span> <span>Analyst</span>
+                    </button>
+                    <button type="button" class="btn-demo-pill demo-viewer" data-email="viewer@urbanverse.local" data-pass="ViewerPass2026!" title="Fill Public Viewer Credentials">
+                        <span>👁️</span> <span>Viewer</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Validation Messages -->
+            {% if messages or form.errors %}
+            <div class="login-alert-container">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}">
+                            <i data-lucide="{% if message.tags == 'error' %}alert-circle{% else %}check-circle{% endif %}" style="width: 17px; height: 17px; flex-shrink: 0;"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        <i data-lucide="alert-circle" style="width: 17px; height: 17px; flex-shrink: 0;"></i>
+                        <span>{% for err in form.non_field_errors %}{{ err }}{% endfor %}</span>
+                    </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Authentication Form -->
+            <form method="post" action="{% url 'core:login' %}" id="login-form">
+                {% csrf_token %}
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <!-- Email or Username Field -->
+                <div class="login-form-group">
+                    <label for="id_email" class="login-form-label">Email or Username</label>
+                    {% if form.email %}
+                        {{ form.email }}
+                    {% elif form.username_or_email %}
+                        {{ form.username_or_email }}
+                    {% else %}
+                        <input type="text" name="email" id="id_email" class="login-input" placeholder="name@example.com or username" required autofocus>
+                    {% endif %}
+                </div>
+
+                <!-- Password Field -->
+                <div class="login-form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <label for="id_password" class="login-form-label" style="margin-bottom: 0;">Password</label>
+                        <span style="font-size: 0.72rem; color: #94A3B8; font-style: italic;">Encrypted Session</span>
+                    </div>
+                    {% if form.password %}
+                        {{ form.password }}
+                    {% else %}
+                        <input type="password" name="password" id="id_password" class="login-input" placeholder="Enter your password" required>
+                    {% endif %}
+                </div>
+
+                <!-- Submit Button -->
+                <div>
+                    <button type="submit" class="btn-login-submit" id="btn-login-submit">
+                        <span>Sign In to Workspace</span>
+                        <i data-lucide="arrow-right" style="width: 17px; height: 17px;"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Bottom Navigation Links -->
+            <div class="card-footer-nav">
+                <a href="{% url 'core:register' %}" class="sub-link">
+                    Don't have an account? <strong>Create an Account &rarr;</strong>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block app_scripts %}{% endblock %}
+
+{% block extra_scripts %}
+<!-- Realistic Falling Autumn Leaves Simulation Engine -->
+<script src="{% static 'js/falling_leaves.js' %}"></script>
+<!-- 3D Logo Full-Screen Loading & Interactive Controller -->
+<script src="{% static 'js/login-intro.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+    }
+
+    const loginForm = document.getElementById('login-form');
+    if (loginForm) {
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('btn-login-submit');
+            if (submitBtn) submitBtn.disabled = true;
+
+            const formData = new FormData(loginForm);
+            fetch(loginForm.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(async (res) => {
+                const html = await res.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const alertError = doc.querySelector('.alert-danger, .field-error-text');
+
+                if (!res.ok || alertError) {
+                    // FAILED LOGIN: Do NOT show success animation
+                    if (submitBtn) submitBtn.disabled = false;
+                    let existingAlert = document.getElementById('login-dynamic-error');
+                    if (!existingAlert) {
+                        existingAlert = document.createElement('div');
+                        existingAlert.id = 'login-dynamic-error';
+                        existingAlert.className = 'alert alert-danger';
+                        existingAlert.style.padding = '10px 14px';
+                        existingAlert.style.marginBottom = '16px';
+                        existingAlert.style.borderRadius = 'var(--radius-sm)';
+                        existingAlert.style.fontSize = '0.86rem';
+                        existingAlert.style.display = 'flex';
+                        existingAlert.style.alignItems = 'center';
+                        existingAlert.style.gap = '8px';
+                        loginForm.parentNode.insertBefore(existingAlert, loginForm);
+                    }
+                    const errorMsg = alertError ? alertError.textContent.trim() : 'Invalid username/email or password.';
+                    existingAlert.innerHTML = `<i data-lucide="alert-circle" style="width: 17px; height: 17px; flex-shrink: 0;"></i><span>${errorMsg}</span>`;
+                    if (window.lucide) window.lucide.createIcons();
+                    return;
+                }
+
+                // SUCCESS CONFIRMED BY BACKEND:
+                const redirectUrl = res.url && !res.url.includes('/login/') ? res.url : "{% url 'core:role_redirect' %}";
+
+                if (window.UrbanVerseSuccessAnimation) {
+                    window.UrbanVerseSuccessAnimation.play({
+                        initialLabel: 'AUTHENTICATING',
+                        successLabel: 'Completed',
+                        subtext: 'Verifying session credentials...',
+                        successSubtext: 'Authentication confirmed',
+                        duration: 1100,
+                        holdDuration: 1300,
+                        onComplete: () => {
+                            window.location.href = redirectUrl;
+                        }
+                    });
+                } else {
+                    window.location.href = redirectUrl;
+                }
+            })
+            .catch(err => {
+                console.error('Login submit error:', err);
+                if (submitBtn) submitBtn.disabled = false;
+                loginForm.submit();
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

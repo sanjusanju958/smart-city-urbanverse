@@ -1,0 +1,41 @@
+/* ==============================================================================
+   UrbanVerse - Realistic Falling Autumn Leaves Styles
+   Non-intrusive transparent background canvas overlay for Landing, Login & Register
+   ============================================================================== */
+
+#falling-leaves-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 2; /* Kept above background gradient but behind cards, buttons, inputs, and navbar */
+  background: transparent;
+  display: block;
+}
+
+/* Ensure authentication glass card and form controls remain comfortably elevated */
+.glass-card,
+.login-glass-card,
+.login-card-container {
+  position: relative;
+  z-index: 10;
+}
+
+/* Make sure form inputs and buttons in authentication cards are fully interactive */
+.glass-card form,
+.glass-card input,
+.glass-card select,
+.glass-card button,
+.glass-card a,
+.login-glass-card form,
+.login-glass-card input,
+.login-glass-card select,
+.login-glass-card button,
+.login-glass-card a {
+  position: relative;
+  z-index: 15;
+}
+
+

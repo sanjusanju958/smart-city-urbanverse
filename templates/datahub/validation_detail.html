@@ -1,0 +1,196 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Validation Report: {{ dataset.title }} — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2">
+    <a href="{% url 'datahub:validation_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>All Reports
+    </a>
+    <a href="{% url 'datahub:dataset_detail' dataset.pk %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-database me-1"></i>Dataset Workspace
+    </a>
+    <a href="{% url 'datahub:dataset_clean' dataset.pk %}" class="btn btn-success btn-sm">
+        <i class="bi bi-stars me-1"></i>Clean Data
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Score & Overview Card -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="p-3 bg-{% if report.quality_score >= 85 %}success{% elif report.quality_score >= 60 %}warning{% else %}danger{% endif %}-subtle text-dark rounded-3 fs-2">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <h2 class="h4 fw-bold mb-0 text-dark">Data Quality Assessment</h2>
+                                <span class="badge bg-light text-dark border">{{ dataset.title }}</span>
+                            </div>
+                            <p class="text-muted small mb-0">
+                                Audited by <strong>{{ report.validated_by.username }}</strong> on {{ report.created_at|date:"M d, Y H:i" }}
+                                {% if report.version %}&bull; Version: <strong>v{{ report.version.version_number }}</strong>{% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <span class="text-muted small">Composite Quality Index</span>
+                        <div class="h2 fw-bold text-{% if report.quality_score >= 85 %}success{% elif report.quality_score >= 60 %}warning{% else %}danger{% endif %} mb-0">
+                            {{ report.quality_score }}%
+                        </div>
+                        <span class="badge bg-light text-muted border small">
+                            {% if report.quality_score >= 85 %}High Reliability{% elif report.quality_score >= 60 %}Moderate Hygiene Needed{% else %}Significant Deficits{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 Diagnostic Metric Cards -->
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-3">
+                <span class="text-muted small fw-semibold">Total Records Audited</span>
+                <div class="h3 fw-bold text-dark mb-0 mt-1">{{ report.total_records }}</div>
+                <span class="small text-muted">Data rows inspected</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-3">
+                <span class="text-muted small fw-semibold">Valid Complete Records</span>
+                <div class="h3 fw-bold text-success mb-0 mt-1">{{ report.valid_records }}</div>
+                <span class="small text-muted">{{ report.invalid_records }} rows contain defects</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-3">
+                <span class="text-muted small fw-semibold">Missing Cells</span>
+                <div class="h3 fw-bold {% if report.missing_values_count > 0 %}text-danger{% else %}text-success{% endif %} mb-0 mt-1">
+                    {{ report.missing_values_count }}
+                </div>
+                <span class="small text-muted">Across all column vectors</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-3">
+                <span class="text-muted small fw-semibold">Duplicate Rows</span>
+                <div class="h3 fw-bold {% if report.duplicate_rows_count > 0 %}text-warning{% else %}text-success{% endif %} mb-0 mt-1">
+                    {{ report.duplicate_rows_count }}
+                </div>
+                <span class="small text-muted">Identical records identified</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Column-Level Statistics Table -->
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-columns-gap text-primary me-2"></i>Column-Level Quality Profile
+                </h5>
+                <span class="badge bg-light text-muted border small">{{ report.column_summary|length }} columns</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr class="small text-muted">
+                                <th>Column</th>
+                                <th>Data Type</th>
+                                <th class="text-center">Missing</th>
+                                <th class="text-center">Unique Values</th>
+                                <th class="text-end">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for col, stats in report.column_summary.items %}
+                            <tr class="small">
+                                <td class="fw-semibold text-dark">{{ col }}</td>
+                                <td><span class="badge bg-light text-dark border font-monospace">{{ stats.dtype }}</span></td>
+                                <td class="text-center">
+                                    {% if stats.missing > 0 %}
+                                        <span class="text-danger fw-semibold">{{ stats.missing }}</span>
+                                    {% else %}
+                                        <span class="text-success">0</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center text-muted">{{ stats.unique }}</td>
+                                <td class="text-end">
+                                    {% if stats.missing == 0 %}
+                                        <span class="badge bg-success-subtle text-success border">Clean</span>
+                                    {% else %}
+                                        <span class="badge bg-warning-subtle text-warning border">Missing Data</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted small">No column statistics recorded.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Issues & Recommendations Breakdown -->
+    <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-exclamation-triangle text-warning me-2"></i>Detected Validation Findings ({{ report.issues|length }})
+                </h5>
+                <span class="badge bg-light text-muted border small">Hygiene Log</span>
+            </div>
+            <div class="card-body p-3">
+                <div class="list-group list-group-flush">
+                    {% for issue in report.issues %}
+                        <div class="list-group-item px-0 py-2">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="badge bg-{% if issue.severity == 'ERROR' %}danger{% else %}warning{% endif %}-subtle text-dark border small">
+                                    {{ issue.type }}
+                                </span>
+                                <span class="badge bg-light text-muted border font-monospace small">Column: {{ issue.column }}</span>
+                            </div>
+                            <p class="small text-secondary mb-0">{{ issue.message }}</p>
+                        </div>
+                    {% empty %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-check-circle-fill text-success fs-1 mb-2 d-block"></i>
+                            <h6 class="fw-bold text-dark mb-1">Zero Schema Issues Detected</h6>
+                            <p class="small mb-0">This dataset meets all automated data hygiene criteria with zero null values or coordinate anomalies.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {% if report.issues %}
+                    <div class="mt-3 pt-3 border-top">
+                        <a href="{% url 'datahub:dataset_clean' dataset.pk %}" class="btn btn-success btn-sm w-100">
+                            <i class="bi bi-stars me-1"></i>Resolve Issues in Cleaning Console
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

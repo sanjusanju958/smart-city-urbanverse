@@ -1,0 +1,28 @@
+<!-- Common Topbar Component (Unified Landing Page Theme) -->
+<header class="admin-topbar">
+    <!-- Left: Sidebar Toggle Button & Platform Context -->
+    <div class="d-flex align-items-center gap-3">
+        <button class="admin-topbar-action-btn border-0" id="sidebarToggle" type="button" aria-label="Toggle Navigation Sidebar" title="Toggle Sidebar">
+            <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
+        </button>
+        <div class="d-none d-sm-flex align-items-center gap-2">
+            <span class="admin-topbar-pill-badge">
+                <i data-lucide="shield-check" style="width: 14px; height: 14px;"></i>
+                <span>SMART CITY ADMINISTRATION CONSOLE</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Right: Topbar Utility Actions (Notifications, Profile, Logout) -->
+    <div class="d-flex align-items-center gap-2">
+        <!-- 1. Notifications Dropdown -->
+        {% include "components/notifications.html" %}
+
+        <!-- Divider -->
+        <div class="vr my-2 mx-1 text-muted opacity-25"></div>
+
+        <!-- 2. Profile & Logout Dropdown -->
+        {% include "components/profile_menu.html" %}
+    </div>
+</header>
+

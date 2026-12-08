@@ -1,0 +1,138 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}{% if is_create %}Create Project{% else %}Edit Project — {{ project.title }}{% endif %} — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'planning:admin_project_list' %}" class="btn btn-admin-secondary">
+    <i data-lucide="arrow-left" style="width: 17px; height: 17px;"></i>
+    <span>Back to Projects</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-2">
+    <div class="col-12 col-lg-10">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="folder-plus" style="width: 18px; height: 18px; color: var(--admin-mint-accent);"></i>
+                    <span>{% if is_create %}Initiate Municipal Smart City Project{% else %}Edit Project: {{ project.title }}{% endif %}</span>
+                </h3>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" id="adminProjectForm" novalidate data-success-animation="true" data-initial-label="{% if is_create %}INITIALIZING PROJECT{% else %}SAVING PROJECT{% endif %}" data-success-label="Completed" data-subtext="Recording project scope & parameters..." data-success-subtext="Municipal project registered successfully">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger p-2 small rounded-3 mb-3">
+                            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-8">
+                            <label class="form-label small fw-bold text-dark">Project Title *</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-bold text-dark">Municipal Jurisdiction (City) *</label>
+                            {{ form.city }}
+                            {% if form.city.errors %}<div class="text-danger small mt-1">{{ form.city.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-bold text-dark">Executing Department</label>
+                            {{ form.department }}
+                            {% if form.department.errors %}<div class="text-danger small mt-1">{{ form.department.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-bold text-dark">Urban Category *</label>
+                            {{ form.category }}
+                            {% if form.category.errors %}<div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-bold text-dark">Execution Priority *</label>
+                            {{ form.priority }}
+                            {% if form.priority.errors %}<div class="text-danger small mt-1">{{ form.priority.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-bold text-dark">Allocated Budget (₹) *</label>
+                            {{ form.budget }}
+                            {% if form.budget.errors %}<div class="text-danger small mt-1">{{ form.budget.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-bold text-dark">Start Date</label>
+                            {{ form.start_date }}
+                            {% if form.start_date.errors %}<div class="text-danger small mt-1">{{ form.start_date.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-bold text-dark">Target Completion Date</label>
+                            {{ form.end_date }}
+                            {% if form.end_date.errors %}<div class="text-danger small mt-1">{{ form.end_date.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-bold text-dark">Specific Ward / GPS Corridor</label>
+                            {{ form.location }}
+                            {% if form.location.errors %}<div class="text-danger small mt-1">{{ form.location.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-bold text-dark">Assigned Lead Planner</label>
+                            {{ form.lead_planner }}
+                            {% if form.lead_planner.errors %}<div class="text-danger small mt-1">{{ form.lead_planner.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-dark">Scope of Works & Project Description *</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-bold text-dark">Measurable Deliverables & Objectives</label>
+                            {{ form.objectives }}
+                            {% if form.objectives.errors %}<div class="text-danger small mt-1">{{ form.objectives.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-bold text-dark">Projected Citizen & Sustainability Benefits</label>
+                            {{ form.target_benefits }}
+                            {% if form.target_benefits.errors %}<div class="text-danger small mt-1">{{ form.target_benefits.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 pt-3 border-top d-flex justify-content-between align-items-center">
+                            <a href="{% url 'planning:admin_project_list' %}" class="btn btn-admin-secondary">Cancel</a>
+                            <div class="d-flex gap-2">
+                                {% if is_create %}
+                                    <button type="submit" name="action_type" value="submit" class="btn btn-admin-outline text-warning">
+                                        <i data-lucide="clock" style="width: 16px; height: 16px;"></i>
+                                        <span>Create (Pending Review)</span>
+                                    </button>
+                                    <button type="submit" name="action_type" value="approve_direct" class="btn btn-admin-primary px-3">
+                                        <i data-lucide="check-circle" style="width: 16px; height: 16px;"></i>
+                                        <span>Create & Approve Immediately</span>
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-admin-primary px-4">
+                                        <i data-lucide="check" style="width: 16px; height: 16px;"></i>
+                                        <span>Save Changes</span>
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

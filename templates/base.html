@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>{% block title %}{{ page_title|default:"UrbanVerse – AI-Powered Smart City Planning" }}{% endblock %}</title>
+
+    <!-- Google Fonts: Poppins (Headings) & Inter (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Browser ES Module Importmap: Local Vendored Pinned Three.js -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "{% static 'vendor/three/three.module.js' %}",
+            "three/addons/": "{% static 'vendor/three/addons/' %}"
+        }
+    }
+    </script>
+
+    <!-- GSAP & ScrollTrigger Animation Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Hand-Written Vanilla CSS Design System -->
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/hero.css' %}">
+    <link rel="stylesheet" href="{% static 'css/sections.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/workspace.css' %}">
+    <link rel="stylesheet" href="{% static 'css/success-animation.css' %}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Global Notification Messages Banner -->
+    {% if messages %}
+    <div id="messages-container" style="position: fixed; top: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 10px;">
+        {% for message in messages %}
+        <div class="glass-card" style="padding: 12px 20px; border-left: 4px solid {% if message.tags == 'error' %}#EF4444{% else %}var(--green){% endif %}; font-size: 0.88rem; font-weight: 500; color: var(--navy); display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-lg);">
+            <i data-lucide="{% if message.tags == 'error' %}alert-circle{% else %}check-circle{% endif %}" style="width: 18px; height: 18px; color: {% if message.tags == 'error' %}#EF4444{% else %}var(--green){% endif %};"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Page Content Block -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Vanilla ES Modules Application Scripts -->
+    {% block app_scripts %}
+    <script type="module" src="{% static 'js/main.js' %}"></script>
+    {% endblock %}
+    <script>
+        // Initialize Lucide Icons
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+            // Auto dismiss flash messages after 5 seconds
+            const msgBox = document.getElementById('messages-container');
+            if (msgBox) {
+                setTimeout(() => {
+                    msgBox.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    msgBox.style.opacity = '0';
+                    msgBox.style.transform = 'translateY(-10px)';
+                    setTimeout(() => msgBox.remove(), 500);
+                }, 5000);
+            }
+        });
+    </script>
+    <!-- Reusable Animated Download Progress & Success Checkmark Component -->
+    {% include "components/success_animation.html" %}
+    <script src="{% static 'js/success-animation.js' %}"></script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

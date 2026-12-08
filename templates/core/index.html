@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/falling_leaves.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- ==============================================================================
+     SECTION 1: STICKY GLASS NAVBAR
+     ============================================================================== -->
+<header class="site-navbar" id="site-navbar">
+    <div class="container nav-container">
+        <!-- Brand & Logo -->
+        <a href="/" class="nav-brand" aria-label="UrbanVerse Home">
+            <div class="brand-icon">
+                <picture>
+                    <source srcset="{% static 'assets/logo-full.webp' %}" type="image/webp">
+                    <img src="{% static 'assets/logo-full.png' %}" alt="UrbanVerse Logo" width="42" height="42" style="object-fit: contain;">
+                </picture>
+            </div>
+            <div class="brand-text-group">
+                <span class="brand-title">UrbanVerse</span>
+                <span class="brand-tagline">AI-Powered Smart City Planning</span>
+            </div>
+        </a>
+
+        <!-- Center Nav Items with Active Indicator Pill -->
+        <nav aria-label="Primary Navigation">
+            <ul class="nav-menu" id="nav-menu">
+                <li><a href="#home" class="nav-link active">Home</a></li>
+                <li><a href="#about" class="nav-link">About</a></li>
+                <li><a href="#workspaces" class="nav-link">Roles</a></li>
+                <li><a href="#features" class="nav-link">Features</a></li>
+                <li><a href="#technology" class="nav-link">Technology</a></li>
+            </ul>
+        </nav>
+
+        <!-- Right Utility Actions -->
+        <div class="nav-actions">
+            {% if user.is_authenticated %}
+                <a href="{% url 'core:role_redirect' %}" class="btn-pill-solid" title="Enter Workspace">
+                    <span>Workspace ({{ user.get_role_display }})</span>
+                </a>
+                <a href="{% url 'core:logout' %}" class="btn-pill-outline" style="border: none; padding: 8px 12px;" title="Sign Out">
+                    <i data-lucide="log-out" style="width: 16px; height: 16px;"></i>
+                </a>
+            {% else %}
+                <a href="{% url 'core:register' %}" class="btn-pill-outline" title="Create Account">Register</a>
+                <a href="{% url 'core:login' %}" class="btn-pill-solid">Login</a>
+            {% endif %}
+
+            <!-- Mobile Hamburger Button -->
+            <button class="nav-toggle-btn" id="drawer-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                <span class="toggle-bar"></span>
+                <span class="toggle-bar"></span>
+                <span class="toggle-bar"></span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Mobile Slide-In Drawer Navigation -->
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+<aside class="mobile-drawer" id="mobile-drawer" aria-label="Mobile Navigation">
+    <div class="drawer-header">
+        <div class="nav-brand">
+            <picture>
+                <source srcset="{% static 'assets/logo-full.webp' %}" type="image/webp">
+                <img src="{% static 'assets/logo-full.png' %}" alt="UrbanVerse Logo" width="36" height="36" style="object-fit: contain;">
+            </picture>
+            <span class="brand-title" style="font-size: 1.2rem;">UrbanVerse</span>
+        </div>
+        <button class="drawer-close-btn" id="drawer-close" aria-label="Close navigation menu">&times;</button>
+    </div>
+    <ul class="drawer-menu">
+        <li><a href="#home" class="drawer-link active">Home</a></li>
+        <li><a href="#about" class="drawer-link">About</a></li>
+        <li><a href="#workspaces" class="drawer-link">Roles</a></li>
+        <li><a href="#features" class="drawer-link">Features</a></li>
+        <li><a href="#technology" class="drawer-link">Technology</a></li>
+    </ul>
+    <div class="drawer-actions">
+        {% if user.is_authenticated %}
+            <a href="{% url 'core:role_redirect' %}" class="btn-pill-solid" style="text-align: center;">Open Workspace</a>
+            <a href="{% url 'core:logout' %}" class="btn-pill-outline" style="text-align: center; border-color: #EF4444; color: #EF4444;">Sign Out</a>
+        {% else %}
+            <a href="{% url 'core:register' %}" class="btn-pill-outline" style="text-align: center;">Register</a>
+            <a href="{% url 'core:login' %}" class="btn-pill-solid" style="text-align: center;">Login</a>
+        {% endif %}
+    </div>
+</aside>
+
+<!-- ==============================================================================
+     SECTION 2: HERO SECTION (~600PX WITH REAL-TIME 3D CANVAS & PROJECTED LABELS)
+     ============================================================================== -->
+<section class="hero-section" id="home">
+    <div class="container hero-grid">
+        <!-- Left Column: Typography & Action Buttons -->
+        <div class="hero-content" id="hero-content-block">
+            <div class="hero-badge-pill">
+                <span class="badge-dot"></span>
+                <span>Next-Gen Urban Planning Platform</span>
+            </div>
+
+            <!-- H1 with Progressive Word-by-Word Reveal -->
+            <h1 class="hero-headline" id="hero-headline">
+                <span class="hero-word">Plan,</span>
+                <span class="hero-word">Analyze</span>
+                <span class="hero-word">and</span>
+                <span class="hero-word">Build</span>
+                <span class="hero-word">Smarter,</span>
+                <span class="hero-word">Greener</span>
+                <span class="hero-word">Cities</span>
+                <span class="hero-word">with</span>
+                <span class="hero-word"><span class="gradient-text-ai">Generative AI</span></span>
+            </h1>
+
+            <p class="hero-paragraph">
+                UrbanVerse integrates urban data, analytics, and generative AI to help governments and city stakeholders plan sustainable, resilient, and citizen-centric urban spaces.
+            </p>
+
+            <div class="hero-btn-group">
+                <a href="{% url 'core:register' %}" class="btn-primary-green">
+                    <span>Get Started</span>
+                    <i data-lucide="arrow-right" class="btn-arrow" style="width: 18px; height: 18px;"></i>
+                </a>
+                <a href="#features" class="btn-secondary-outline">
+                    <span class="play-icon-circle"><i data-lucide="play" style="width: 10px; height: 10px; fill: white;"></i></span>
+                    <span>Learn More</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Right Column: AI-Powered Smart City Visual Showcase with 3D Perspective Tilt -->
+        <div class="hero-stage-wrapper" id="hero-stage">
+            <div class="hero-visual-card" data-tilt>
+                <!-- Moving Glare Overlay for Specular Highlight -->
+                <div class="card-glare"></div>
+
+                <!-- High-Definition Smart City & Generative AI Visual -->
+                <img src="{% static 'assets/hero-city.jpg' %}" 
+                     alt="UrbanVerse AI-Powered Smart City Planning Platform with City Planning, Infrastructure, Urban Analytics, Data Insights, Sustainability, and AI Recommendations" 
+                     class="hero-city-visual-img"
+                     loading="eager"
+                     width="1024"
+                     height="576">
+
+                <!-- Ambient Neon Backlight Glow -->
+                <div class="hero-visual-glow"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==============================================================================
+     SECTION 3: FLOATING STATS BAR (6 ITEMS WITH VIEWPORT COUNT-UP ANIMATION)
+     ============================================================================== -->
+<section class="container stats-bar-wrapper" id="about">
+    <div class="stats-card">
+        {% for s in stats %}
+        <div class="stat-item">
+            <div class="stat-number-wrapper">
+                <span class="stat-counter" data-target="{{ s.value }}">0</span>
+                <span class="stat-suffix">{{ s.suffix }}</span>
+            </div>
+            <span class="stat-label">{{ s.label }}</span>
+            <span class="stat-subtext">{{ s.sub }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ==============================================================================
+     SECTION 4: WORKSPACES FOR EVERY URBAN STAKEHOLDER (3D TILT PASTEL CARDS)
+     ============================================================================== -->
+<section class="section workspaces-section" id="workspaces">
+    <div class="container">
+        <!-- Section Header with Green Decorative Lines -->
+        <div class="section-header">
+            <div class="section-title-wrapper">
+                <span class="title-decor-line"></span>
+                <h2>Workspaces for Every Urban Stakeholder</h2>
+                <span class="title-decor-line right"></span>
+            </div>
+            <p class="section-subtitle">
+                Role-based, secure and collaborative workspaces for planning, analysis, management and public transparency.
+            </p>
+        </div>
+
+        <!-- 4 Pastel Cards Grid with 3D Tilt Effect -->
+        <div class="workspaces-grid">
+            {% for ws in workspaces %}
+            <div class="workspace-card-wrapper">
+                <div class="workspace-card theme-{{ ws.theme }}" data-tilt>
+                    <!-- Moving Glare Highlight -->
+                    <div class="card-glare"></div>
+
+                    <!-- 3D Lifted Icon Bubble -->
+                    <div class="card-icon-bubble">
+                        <i data-lucide="{{ ws.icon }}"></i>
+                    </div>
+
+                    <h3 class="card-title">{{ ws.role }}</h3>
+                    <p class="card-description">{{ ws.desc }}</p>
+
+                    <ul class="card-feature-list">
+                        {% for feat in ws.features %}
+                        <li class="card-feature-item">
+                            <i data-lucide="check" class="feature-check-icon"></i>
+                            <span>{{ feat }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+
+                    <a href="{{ ws.link }}" class="card-action-btn">
+                        <span>{{ ws.badge }}</span>
+                        <i data-lucide="arrow-right" class="btn-arrow-icon" style="width: 16px; height: 16px;"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ==============================================================================
+     SECTION 5: KEY PLATFORM FEATURES (6 COLUMNS WITH THIN DIVIDERS)
+     ============================================================================== -->
+<section class="features-section" id="features">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-title-wrapper">
+                <span class="title-decor-line"></span>
+                <h2>Key Platform Features</h2>
+                <span class="title-decor-line right"></span>
+            </div>
+            <p class="section-subtitle">
+                Comprehensive technological foundation combining automated data pipelines, predictive models, and generative urban design.
+            </p>
+        </div>
+
+        <div class="features-grid">
+            {% for f in features %}
+            <div class="feature-col">
+                <div class="feature-icon-box">
+                    <i data-lucide="{{ f.icon }}"></i>
+                </div>
+                <h3 class="feature-title">{{ f.title }}</h3>
+                <p class="feature-desc">{{ f.desc }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ==============================================================================
+     SECTION 6: CTA BANNER (NAVY GRADIENT WITH PARALLAX SKYLINE) & FOOTER
+     ============================================================================== -->
+<section class="cta-section" id="technology">
+    <div class="container">
+        <div class="cta-banner" id="cta-banner">
+            <!-- Skyline Background with GSAP Parallax -->
+            <div class="cta-skyline-bg" id="cta-skyline"></div>
+
+            <div class="cta-content-wrapper">
+                <div class="cta-text-side">
+                    <div class="cta-leaf-icon">
+                        <i data-lucide="leaf"></i>
+                    </div>
+                    <div class="cta-divider"></div>
+                    <h2 class="cta-heading">
+                        Build Sustainable & Resilient Cities with <span class="lime-brand">UrbanVerse</span>
+                    </h2>
+                </div>
+                <div class="cta-btn-wrapper">
+                    <a href="{% url 'core:register' %}" class="btn-cta-green">
+                        <span>Get Started</span>
+                        <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Site Footer -->
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <!-- Brand Column -->
+            <div class="footer-brand-col">
+                <div class="nav-brand">
+                    <picture>
+                        <source srcset="{% static 'assets/logo-full.webp' %}" type="image/webp">
+                        <img src="{% static 'assets/logo-full.png' %}" alt="UrbanVerse" width="40" height="40" style="object-fit: contain;">
+                    </picture>
+                    <div class="brand-text-group">
+                        <span class="brand-title">UrbanVerse</span>
+                        <span class="brand-tagline">Smart City Intelligence</span>
+                    </div>
+                </div>
+                <p>
+                    Generative AI-powered smart city planning platform designed to accelerate sustainable urban development and open citizen governance.
+                </p>
+            </div>
+
+            <!-- Quick Links -->
+            <div>
+                <h4 class="footer-col-title">Platform</h4>
+                <ul class="footer-links">
+                    <li><a href="#home" class="footer-link">Home</a></li>
+                    <li><a href="#about" class="footer-link">About Platform</a></li>
+                    <li><a href="#workspaces" class="footer-link">Role Workspaces</a></li>
+                    <li><a href="#features" class="footer-link">Platform Features</a></li>
+                    <li><a href="#technology" class="footer-link">AI & 3D Technology</a></li>
+                </ul>
+            </div>
+
+            <!-- Role Portals -->
+            <div>
+                <h4 class="footer-col-title">Workspaces</h4>
+                <ul class="footer-links">
+                    <li><a href="/workspace/admin/" class="footer-link">Administrator</a></li>
+                    <li><a href="/workspace/planner/" class="footer-link">Government Planner</a></li>
+                    <li><a href="/workspace/analyst/" class="footer-link">Urban Analyst</a></li>
+                    <li><a href="/workspace/viewer/" class="footer-link">Public Viewer (Open)</a></li>
+                </ul>
+            </div>
+
+            <!-- Governance & Security -->
+            <div>
+                <h4 class="footer-col-title">Governance & Security</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'core:login' %}" class="footer-link">Account Sign In</a></li>
+                    <li><a href="{% url 'core:register' %}" class="footer-link">Create Account / Register</a></li>
+                    <li><span class="footer-link">Security & Data Privacy</span></li>
+                    <li><span class="footer-link">Municipal Compliance</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>&copy; 2026 UrbanVerse Platform. All rights reserved.</span>
+            <span>Engineered with Django 5, Three.js & Generative AI</span>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/falling_leaves.js' %}"></script>
+{% endblock %}
+

@@ -1,0 +1,39 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Delete Dataset — UrbanVerse{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm border-start border-danger border-4">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title h6 fw-bold mb-0 text-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Dataset Deletion
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-secondary mb-3">
+                    Are you sure you want to delete dataset <strong>"{{ dataset.title }}"</strong>?
+                </p>
+                <div class="alert alert-light border small text-muted mb-4">
+                    <div class="mb-1"><strong>Category:</strong> {{ dataset.get_category_display }}</div>
+                    <div class="mb-1"><strong>Records:</strong> {{ dataset.row_count }} rows &bull; {{ dataset.column_count }} columns</div>
+                    <div class="mb-1"><strong>File:</strong> {{ dataset.original_filename }} ({{ dataset.file_size_display }})</div>
+                    <div><strong>Notice:</strong> This action will permanently remove the dataset file and all associated versions from storage.</div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'datahub:dataset_detail' dataset.pk %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                        <button type="submit" class="btn btn-danger btn-sm px-4">
+                            <i class="bi bi-trash me-1"></i>Permanently Delete
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

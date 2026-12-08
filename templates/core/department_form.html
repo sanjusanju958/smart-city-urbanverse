@@ -1,0 +1,87 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}{% if is_create %}Create Department{% else %}Edit Department — {{ department.name }}{% endif %} — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'core:department_list' %}" class="btn btn-admin-secondary">
+    <i data-lucide="arrow-left" style="width: 17px; height: 17px;"></i>
+    <span>Back to Departments</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-2">
+    <div class="col-12 col-lg-8">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="network" style="width: 18px; height: 18px; color: var(--admin-purple-accent);"></i>
+                    <span>{% if is_create %}Register New Municipal Department{% else %}Edit Department: {{ department.name }}{% endif %}</span>
+                </h3>
+            </div>
+            <div class="admin-card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger p-2 small rounded-3 mb-3">
+                            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-8">
+                            <label class="form-label small fw-bold text-dark">Department Name *</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-bold text-dark">Department Code *</label>
+                            {{ form.code }}
+                            <div class="form-text small">e.g. MOBILITY, WATER, HOUSING</div>
+                            {% if form.code.errors %}<div class="text-danger small mt-1">{{ form.code.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-bold text-dark">City Jurisdiction (Optional)</label>
+                            {{ form.city }}
+                            {% if form.city.errors %}<div class="text-danger small mt-1">{{ form.city.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-bold text-dark">Department Head (Director / Supervisor)</label>
+                            {{ form.head }}
+                            {% if form.head.errors %}<div class="text-danger small mt-1">{{ form.head.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-dark">Mandate & Scope of Responsibility</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check form-switch mt-2">
+                                {{ form.is_active }}
+                                <label class="form-check-label fw-semibold text-dark ms-2">
+                                    Operational Department (Active for municipal project delegations)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12 pt-3 border-top d-flex justify-content-end gap-2">
+                            <a href="{% url 'core:department_list' %}" class="btn btn-admin-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-admin-primary px-4">
+                                <i data-lucide="check" style="width: 16px; height: 16px;"></i>
+                                <span>{% if is_create %}Create Department{% else %}Save Changes{% endif %}</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

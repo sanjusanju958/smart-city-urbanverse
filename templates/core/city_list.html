@@ -1,0 +1,177 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}City Management — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'core:city_create' %}" class="btn btn-admin-primary">
+    <i data-lucide="plus-circle" style="width: 17px; height: 17px;"></i>
+    <span>Add Municipal City</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Filter & Search Toolbar -->
+    <div class="col-12">
+        <div class="admin-card mb-0">
+            <div class="card-body p-3">
+                <form method="get" class="row g-2 align-items-center">
+                    <div class="col-12 col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i data-lucide="search" style="width: 16px; height: 16px;"></i></span>
+                            <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search city name, state, country...">
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <select name="status" class="form-select">
+                            <option value="">All Development Stages</option>
+                            {% for code, label in status_choices %}
+                                <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <select name="active" class="form-select">
+                            <option value="">All Statuses</option>
+                            <option value="true" {% if active_filter == 'true' %}selected{% endif %}>Active</option>
+                            <option value="false" {% if active_filter == 'false' %}selected{% endif %}>Deactivated</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-admin-navy flex-grow-1">Filter</button>
+                        {% if search_query or status_filter or active_filter %}
+                            <a href="{% url 'core:city_list' %}" class="btn btn-admin-secondary" title="Reset Filters">
+                                <i data-lucide="x" style="width: 15px; height: 15px;"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cities Table -->
+    <div class="col-12">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="building-2" style="width: 18px; height: 18px; color: var(--admin-sky-accent);"></i>
+                    <span>Municipal Jurisdictions</span>
+                </h3>
+                <span class="badge-admin badge-admin-info font-monospace">
+                    {{ total_count }} Jurisdictions
+                </span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">City & Region</th>
+                                <th>Population</th>
+                                <th>Area (sq km)</th>
+                                <th>Development Stage</th>
+                                <th>Departments</th>
+                                <th>Projects</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for city in cities %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold" style="color: var(--admin-navy);">
+                                            <a href="{% url 'core:city_detail' city.pk %}" class="text-decoration-none" style="color: var(--admin-navy);">
+                                                {{ city.name }}
+                                            </a>
+                                        </div>
+                                        <div class="small text-muted">{{ city.state }}, {{ city.country }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-semibold text-dark">{{ city.population|default:"0" }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="small text-muted">{{ city.geographic_area|floatformat:2 }} km²</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-admin badge-admin-purple">
+                                            {{ city.get_development_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-admin badge-admin-neutral">{{ city.departments_count }} Depts</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-admin badge-admin-info">{{ city.projects_count }} Projects</span>
+                                    </td>
+                                    <td>
+                                        {% if city.is_active %}
+                                            <span class="badge-admin badge-admin-success">
+                                                <span class="admin-status-dot"></span>
+                                                <span>Active</span>
+                                            </span>
+                                        {% else %}
+                                            <span class="badge-admin badge-admin-danger">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-inline-flex gap-1">
+                                            <a href="{% url 'core:city_detail' city.pk %}" class="btn btn-admin-secondary btn-admin-icon" title="View City Profile">
+                                                <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+                                            </a>
+                                            <a href="{% url 'core:city_edit' city.pk %}" class="btn btn-admin-secondary btn-admin-icon" title="Edit City">
+                                                <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                                            </a>
+                                            <form method="post" action="{% url 'core:city_toggle_status' city.pk %}" class="d-inline" onsubmit="return confirm('Toggle status for {{ city.name }}?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-admin-icon {% if city.is_active %}btn-admin-outline text-danger{% else %}btn-admin-outline text-success{% endif %}" title="{% if city.is_active %}Deactivate{% else %}Activate{% endif %}">
+                                                    <i data-lucide="{% if city.is_active %}power{% else %}check{% endif %}" style="width: 14px; height: 14px;"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-5 text-muted">
+                                        <i data-lucide="building-2" style="width: 42px; height: 42px; color: #94A3B8; margin-bottom: 8px;"></i>
+                                        <p class="mb-1 fw-bold text-dark">No municipal cities found</p>
+                                        <span class="small mb-3 d-block">Adjust your search parameters or register a new jurisdiction.</span>
+                                        <a href="{% url 'core:city_create' %}" class="btn btn-admin-primary">Add First City</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                    <div class="admin-pagination">
+                        <span class="small text-muted">
+                            Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                        <ul class="pagination pagination-sm mb-0">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&status={{ status_filter }}&active={{ active_filter }}">Previous</a>
+                                </li>
+                            {% endif %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_obj.number }}</span>
+                            </li>
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&status={{ status_filter }}&active={{ active_filter }}">Next</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

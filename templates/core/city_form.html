@@ -1,0 +1,98 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}{% if is_create %}Add New City{% else %}Edit City — {{ city.name }}{% endif %} — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'core:city_list' %}" class="btn btn-admin-secondary">
+    <i data-lucide="arrow-left" style="width: 17px; height: 17px;"></i>
+    <span>Back to Cities</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-2">
+    <div class="col-12 col-lg-8">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="building-2" style="width: 18px; height: 18px; color: var(--admin-sky-accent);"></i>
+                    <span>{% if is_create %}Register New Municipal Jurisdiction{% else %}Edit City: {{ city.name }}{% endif %}</span>
+                </h3>
+            </div>
+            <div class="admin-card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger p-2 small rounded-3 mb-3">
+                            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-bold text-dark">City Name *</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-3">
+                            <label class="form-label small fw-bold text-dark">State / Province *</label>
+                            {{ form.state }}
+                            {% if form.state.errors %}<div class="text-danger small mt-1">{{ form.state.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-3">
+                            <label class="form-label small fw-bold text-dark">Country *</label>
+                            {{ form.country }}
+                            {% if form.country.errors %}<div class="text-danger small mt-1">{{ form.country.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-bold text-dark">Estimated Population *</label>
+                            {{ form.population }}
+                            {% if form.population.errors %}<div class="text-danger small mt-1">{{ form.population.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-bold text-dark">Geographic Area (sq km) *</label>
+                            {{ form.geographic_area }}
+                            {% if form.geographic_area.errors %}<div class="text-danger small mt-1">{{ form.geographic_area.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-bold text-dark">Development Stage *</label>
+                            {{ form.development_status }}
+                            {% if form.development_status.errors %}<div class="text-danger small mt-1">{{ form.development_status.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-dark">Description & Master Plan Overview</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check form-switch mt-2">
+                                {{ form.is_active }}
+                                <label class="form-check-label fw-bold text-dark ms-2">
+                                    Operational Status (Active for new planning initiatives)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12 pt-3 border-top d-flex justify-content-end gap-2" style="border-color: var(--admin-border-light) !important;">
+                            <a href="{% url 'core:city_list' %}" class="btn btn-admin-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-admin-primary px-4">
+                                <i data-lucide="check" style="width: 16px; height: 16px;"></i>
+                                <span>{% if is_create %}Register City{% else %}Save Changes{% endif %}</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

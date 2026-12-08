@@ -1,0 +1,288 @@
+/* ==============================================================================
+   UrbanVerse – Animated Download Progress & Success Checkmark
+   Reference: Circular Progress indicator transforming into Glowing Green Checkmark
+   Palette: UrbanVerse Navy (#071A38, #0B2A5B), Green (#16A34A, #22C55E), Lime (#84E03A), Teal (#14E0B4)
+   ============================================================================== */
+
+:root {
+  --uv-anim-navy-deep: #071A38;
+  --uv-anim-navy-card: #0B2A5B;
+  --uv-anim-green: #16A34A;
+  --uv-anim-green-bright: #22C55E;
+  --uv-anim-lime: #84E03A;
+  --uv-anim-teal: #14E0B4;
+  --uv-anim-text: #FFFFFF;
+  --uv-anim-subtext: rgba(255, 255, 255, 0.72);
+  --uv-anim-circumference: 326.73; /* 2 * PI * 52 */
+}
+
+/* --------------------------------------------------------------------------
+   1. Full-Screen Backdrop Overlay
+   -------------------------------------------------------------------------- */
+.uv-anim-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 26, 56, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.uv-anim-overlay.uv-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Transparent backdrop mode (non-blocking) */
+.uv-anim-overlay.uv-non-blocking {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: none;
+}
+
+.uv-anim-overlay.uv-non-blocking .uv-anim-card {
+  pointer-events: auto;
+}
+
+/* --------------------------------------------------------------------------
+   2. Centered Dark Clean Container Card
+   -------------------------------------------------------------------------- */
+.uv-anim-card {
+  background: linear-gradient(145deg, #071A38 0%, #0B2A5B 100%);
+  border: 1px solid rgba(20, 224, 180, 0.28);
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55),
+              0 0 35px rgba(22, 163, 74, 0.16);
+  padding: 38px 44px 34px 44px;
+  min-width: 290px;
+  max-width: 380px;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transform: scale(0.92) translateY(14px);
+  opacity: 0;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.uv-anim-overlay.uv-active .uv-anim-card {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+/* Subtle ambient corner glow */
+.uv-anim-card::before {
+  content: '';
+  position: absolute;
+  top: -45px;
+  right: -45px;
+  width: 140px;
+  height: 140px;
+  background: radial-gradient(circle, rgba(20, 224, 180, 0.2) 0%, transparent 70%);
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+/* --------------------------------------------------------------------------
+   3. Circular Progress & SVG Layout
+   -------------------------------------------------------------------------- */
+.uv-anim-circle-wrap {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.uv-anim-svg {
+  width: 130px;
+  height: 130px;
+  display: block;
+  transform: rotate(0deg);
+}
+
+/* Inactive background track */
+.uv-circle-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 7;
+}
+
+/* Active green progress circle */
+.uv-circle-progress {
+  fill: none;
+  stroke: var(--uv-anim-green-bright);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: var(--uv-anim-circumference);
+  stroke-dashoffset: var(--uv-anim-circumference);
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke 0.35s ease,
+              filter 0.35s ease;
+  filter: drop-shadow(0 0 6px rgba(34, 197, 94, 0.45));
+}
+
+/* Pulse animation upon 100% completion */
+@keyframes uv-circle-complete-pop {
+  0% {
+    transform: rotate(-90deg) scale(1);
+  }
+  50% {
+    transform: rotate(-90deg) scale(1.05);
+  }
+  100% {
+    transform: rotate(-90deg) scale(1);
+  }
+}
+
+.uv-state-completed .uv-circle-progress {
+  stroke: var(--uv-anim-green-bright);
+  filter: drop-shadow(0 0 14px rgba(34, 197, 94, 0.75));
+  animation: uv-circle-complete-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* --------------------------------------------------------------------------
+   4. Center Percentage Counter & Checkmark
+   -------------------------------------------------------------------------- */
+.uv-anim-percent {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--uv-anim-text);
+  letter-spacing: -0.03em;
+  opacity: 1;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  user-select: none;
+  pointer-events: none;
+}
+
+.uv-state-completed .uv-anim-percent {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.65);
+}
+
+/* Green Checkmark SVG Path */
+.uv-checkmark-path {
+  fill: none;
+  stroke: var(--uv-anim-green-bright);
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  opacity: 0;
+  filter: drop-shadow(0 0 8px rgba(34, 197, 94, 0.85));
+  transition: stroke-dashoffset 0.42s cubic-bezier(0.65, 0, 0.45, 1) 0.05s,
+              opacity 0.15s ease;
+}
+
+.uv-state-completed .uv-checkmark-path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   5. Dynamic Stage Labels & Subtext
+   -------------------------------------------------------------------------- */
+.uv-anim-label-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.uv-anim-status-label {
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: 0;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.uv-state-completed .uv-anim-status-label {
+  color: var(--uv-anim-green-bright);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 1.15rem;
+  text-shadow: 0 0 16px rgba(34, 197, 94, 0.5);
+  transform: translateY(-2px);
+}
+
+.uv-anim-subtext {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 0.82rem;
+  color: var(--uv-anim-subtext);
+  margin: 0;
+  line-height: 1.45;
+  max-width: 280px;
+  min-height: 1.2em;
+  transition: color 0.25s ease;
+}
+
+/* --------------------------------------------------------------------------
+   6. Accessibility & Reduced Motion
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .uv-circle-progress,
+  .uv-checkmark-path,
+  .uv-anim-card,
+  .uv-anim-overlay,
+  .uv-anim-status-label,
+  .uv-anim-percent {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Responsive adjustments for mobile */
+@media (max-width: 480px) {
+  .uv-anim-card {
+    padding: 30px 24px;
+    min-width: 260px;
+  }
+  .uv-anim-circle-wrap,
+  .uv-anim-svg {
+    width: 110px;
+    height: 110px;
+  }
+  .uv-anim-percent {
+    font-size: 1.35rem;
+  }
+  .uv-anim-status-label {
+    font-size: 0.88rem;
+  }
+}
+

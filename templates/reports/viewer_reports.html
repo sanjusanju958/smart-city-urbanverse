@@ -1,0 +1,108 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}{{ page_title }} — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex align-items-center gap-2">
+    <a href="{% url 'accounts:viewer_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+    </a>
+    <a href="{% url 'planning:viewer_project_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-briefcase me-1"></i>Explore Projects
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Filter Bar -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-3">
+                <form method="get" class="row g-2 align-items-center">
+                    <div class="col-12 col-md-5">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0" placeholder="Search public reports by title or summary...">
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <select name="city" class="form-select form-select-sm">
+                            <option value="">All Municipalities</option>
+                            {% for c in cities %}
+                                <option value="{{ c.id }}" {% if city_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <select name="category" class="form-select form-select-sm">
+                            <option value="">All Categories</option>
+                            {% for code, label in categories %}
+                                <option value="{{ code }}" {% if category_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-2 d-flex gap-1 justify-content-end">
+                        <button type="submit" class="btn btn-primary btn-sm flex-grow-1"><i class="bi bi-funnel me-1"></i>Filter</button>
+                        <a href="{% url 'reports:viewer_reports' %}" class="btn btn-outline-secondary btn-sm" title="Reset"><i class="bi bi-arrow-clockwise"></i></a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold text-dark mb-0">
+            <i class="bi bi-file-earmark-text-fill text-primary me-2"></i>Public Municipal Bulletins & Disclosures
+            <span class="badge bg-secondary ms-1">{{ total_count }}</span>
+        </h6>
+        <span class="badge bg-light text-muted border small">Open Government Transparency</span>
+    </div>
+
+    <!-- Reports Cards Grid -->
+    {% for report in reports %}
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom-0 pt-3 pb-0 d-flex justify-content-between align-items-center">
+                <span class="badge bg-secondary-subtle text-secondary">
+                    <i class="bi bi-folder2 me-1"></i>{{ report.get_report_category_display }}
+                </span>
+                <span class="badge bg-light text-muted border small">{{ report.created_at|date:"M d, Y" }}</span>
+            </div>
+            <div class="card-body p-3">
+                <h5 class="h6 fw-bold text-dark mb-1">{{ report.title }}</h5>
+                <div class="small text-muted mb-2">
+                    <i class="bi bi-geo-alt me-1"></i>{{ report.city.name|default:"Universal City" }}
+                </div>
+                <p class="small text-secondary mb-3 leading-normal">
+                    {{ report.summary|linebreaksbr|default:"No executive summary provided." }}
+                </p>
+            </div>
+            <div class="card-footer bg-light border-0 py-2 px-3 d-flex justify-content-between align-items-center">
+                <span class="small text-muted">Authorized Release</span>
+                {% if report.file %}
+                <a href="{% url 'reports:viewer_report_download' report.pk %}" class="btn btn-outline-danger btn-sm py-0 px-2 small">
+                    <i class="bi bi-file-earmark-arrow-down me-1"></i>Download PDF
+                </a>
+                {% else %}
+                <span class="text-muted small">Online Brief</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm text-center py-5">
+            <div class="card-body">
+                <i class="bi bi-file-earmark-x text-muted fs-1 mb-3"></i>
+                <h5 class="fw-bold text-dark">No Public Reports Found</h5>
+                <p class="text-secondary small mb-3">No authorized municipal reports match your search criteria.</p>
+                <a href="{% url 'reports:viewer_reports' %}" class="btn btn-primary btn-sm">Clear Filters</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+

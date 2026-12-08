@@ -1,0 +1,234 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}{{ page_title }} — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex align-items-center gap-2">
+    <a href="{% url 'analytics:urban_analytics' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-graph-up me-1"></i>Urban Analytics
+    </a>
+    <a href="{% url 'reports:analyst_reports_export_csv' %}?type=insights" class="btn btn-outline-success btn-sm">
+        <i class="bi bi-download me-1"></i>Export Insights CSV
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Generative Pipeline Banner -->
+    <div class="col-12">
+        <div class="alert {% if is_groq_active %}alert-success{% else %}alert-info{% endif %} border-0 shadow-sm d-flex align-items-start gap-3 mb-0" role="alert">
+            <i class="bi {% if is_groq_active %}bi-check-circle-fill text-success{% else %}bi-cpu-fill text-info{% endif %} fs-3 mt-1"></i>
+            <div>
+                <h5 class="alert-heading fw-bold mb-1">
+                    AI Data Insights Engine — {% if is_groq_active %}Groq LLM Pipeline Active (Llama 3.3 70B){% else %}Deterministic Analytical Mode{% endif %}
+                </h5>
+                <p class="mb-0 small">
+                    This module computes empirical statistical diagnostics, anomaly detections, and trend projections from verified municipal data,
+                    synthesizing actionable policy suggestions via Groq generative AI without transmitting raw row-level data or PII.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dataset Selection & Generation Header -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-12 col-md-5">
+                        <label class="form-label small fw-semibold text-secondary">Target Municipal Dataset</label>
+                        <select name="dataset_id" class="form-select select2" onchange="this.form.submit()">
+                            {% for d in datasets %}
+                                <option value="{{ d.pk }}" {% if selected_dataset and selected_dataset.pk == d.pk %}selected{% endif %}>
+                                    {{ d.title }} ({{ d.get_category_display }} — {{ d.city.name|default:"Universal" }})
+                                </option>
+                            {% empty %}
+                                <option value="">No datasets available for analysis</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label class="form-label small fw-semibold text-secondary">Insight Category Filter</label>
+                        <select name="type" class="form-select" onchange="this.form.submit()">
+                            <option value="">All Insight Types</option>
+                            {% for code, label in insight_types %}
+                                <option value="{{ code }}" {% if insight_type == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4 d-flex justify-content-md-end gap-2">
+                        {% if selected_dataset %}
+                        <form method="post" action="{% url 'ai_engine:analyst_ai_insights' %}?dataset_id={{ selected_dataset.pk }}" class="d-inline" data-success-animation="true" data-initial-label="AI SYNTHESIS" data-success-label="Completed" data-subtext="Groq LPU extracting statistical anomalies..." data-success-subtext="Empirical observations synthesized">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="generate">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-magic me-1"></i>Synthesize Insights
+                            </button>
+                        </form>
+                        {% endif %}
+                        <a href="{% url 'ai_engine:analyst_ai_insights' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Dataset Summary Card -->
+    {% if selected_dataset %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body p-3">
+                <div class="row g-2 align-items-center">
+                    <div class="col-12 col-md-3">
+                        <span class="small text-muted">Dataset:</span>
+                        <span class="fw-bold text-dark d-block text-truncate">{{ selected_dataset.title }}</span>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <span class="small text-muted">Category:</span>
+                        <span class="badge bg-primary-subtle text-primary d-block">{{ selected_dataset.get_category_display }}</span>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <span class="small text-muted">Rows / Cols:</span>
+                        <span class="fw-semibold text-dark d-block">{{ selected_dataset.row_count }} rows &bull; {{ selected_dataset.column_count }} cols</span>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <span class="small text-muted">Status:</span>
+                        <span class="badge bg-success-subtle text-success d-block">{{ selected_dataset.get_status_display }}</span>
+                    </div>
+                    <div class="col-6 col-md-3 text-md-end">
+                        <a href="{% url 'datahub:dataset_detail' selected_dataset.pk %}" class="btn btn-sm btn-outline-dark">
+                            <i class="bi bi-table me-1"></i>View Raw Data
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Insights Feed -->
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="fw-bold text-dark mb-0">
+                <i class="bi bi-lightbulb-fill text-warning me-2"></i>Synthesized Data Insights
+                <span class="badge bg-secondary ms-2">{{ total_insights }}</span>
+            </h5>
+        </div>
+
+        <div class="row g-3">
+            {% for item in insights %}
+            <div class="col-12 col-lg-4 col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white border-bottom-0 pt-3 pb-0 d-flex justify-content-between align-items-center">
+                        <span class="badge 
+                            {% if item.insight_type == 'ANOMALY' %}bg-danger-subtle text-danger
+                            {% elif item.insight_type == 'CORRELATION' %}bg-info-subtle text-info
+                            {% elif item.insight_type == 'TREND' %}bg-primary-subtle text-primary
+                            {% elif item.insight_type == 'RECOMMENDATION' %}bg-success-subtle text-success
+                            {% else %}bg-secondary-subtle text-secondary{% endif %}">
+                            <i class="bi 
+                                {% if item.insight_type == 'ANOMALY' %}bi-exclamation-triangle
+                                {% elif item.insight_type == 'CORRELATION' %}bi-diagram-3
+                                {% elif item.insight_type == 'TREND' %}bi-graph-up
+                                {% elif item.insight_type == 'RECOMMENDATION' %}bi-check-circle
+                                {% else %}bi-lightbulb{% endif %} me-1"></i>
+                            {{ item.get_insight_type_display }}
+                        </span>
+                        {% if item.is_published %}
+                            <span class="badge bg-success small"><i class="bi bi-globe me-1"></i>Published</span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary small">Internal Draft</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body p-3">
+                        <h6 class="fw-bold text-dark mb-1">{{ item.title }}</h6>
+                        {% if item.metric_reference %}
+                        <div class="small text-muted font-monospace mb-2">
+                            <i class="bi bi-tag me-1"></i>{{ item.metric_reference }}
+                        </div>
+                        {% endif %}
+                        <p class="small text-secondary mb-3">{{ item.description }}</p>
+
+                        {% if item.policy_implication %}
+                        <div class="p-2 bg-light rounded-2 border-start border-3 border-primary small mb-2">
+                            <strong class="text-dark d-block">Policy Implication:</strong>
+                            <span class="text-muted">{{ item.policy_implication }}</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                            <span class="small text-muted">Confidence:</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress" style="width: 70px; height: 6px;">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: {% widthratio item.confidence_score 1 100 %}%"></div>
+                                </div>
+                                <span class="small fw-bold text-dark">{% widthratio item.confidence_score 1 100 %}%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-light border-0 py-2 px-3 small text-muted d-flex justify-content-between">
+                        <span><i class="bi bi-clock me-1"></i>{{ item.created_at|date:"M d, Y" }}</span>
+                        <span>{{ item.created_by.get_full_name|default:item.created_by.username }}</span>
+                        <form method="post" action="{% url 'analytics:toggle_insight_publish' item.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="btn btn-outline-primary btn-sm py-0 px-2">
+                                {% if item.is_published %}Withdraw{% else %}Publish{% endif %}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="card border-0 shadow-sm text-center py-5">
+                    <div class="card-body">
+                        <i class="bi bi-lightbulb text-muted fs-1 mb-3"></i>
+                        <h5 class="fw-bold text-dark">No Data Insights Found</h5>
+                        <p class="text-secondary small mb-3">
+                            Select a dataset above and click "Synthesize Insights" to run statistical diagnostics, identify anomalies, and generate policy suggestions.
+                        </p>
+                        {% if selected_dataset %}
+                        <form method="post" action="{% url 'ai_engine:analyst_ai_insights' %}?dataset_id={{ selected_dataset.pk }}" class="d-inline" data-success-animation="true" data-initial-label="AI SYNTHESIS" data-success-label="Completed" data-subtext="Groq LPU extracting statistical anomalies..." data-success-subtext="Empirical observations synthesized">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="generate">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-magic me-1"></i>Synthesize Insights Now
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4" aria-label="Insights Pagination">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if selected_dataset %}&dataset_id={{ selected_dataset.pk }}{% endif %}{% if insight_type %}&type={{ insight_type }}{% endif %}">Previous</a>
+                    </li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}{% if selected_dataset %}&dataset_id={{ selected_dataset.pk }}{% endif %}{% if insight_type %}&type={{ insight_type }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if selected_dataset %}&dataset_id={{ selected_dataset.pk }}{% endif %}{% if insight_type %}&type={{ insight_type }}{% endif %}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

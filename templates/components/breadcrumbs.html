@@ -1,0 +1,23 @@
+<!-- Breadcrumbs Navigation Component (Unified Landing Page Theme) -->
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0 py-1" style="font-size: 0.8rem; font-weight: 500;">
+        <li class="breadcrumb-item">
+            <a href="{% url 'accounts:role_redirect' %}" class="text-decoration-none text-muted d-inline-flex align-items-center gap-1">
+                <i data-lucide="layout-dashboard" style="width: 14px; height: 14px;"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        {% if breadcrumb_parent %}
+            <li class="breadcrumb-item">
+                {% if breadcrumb_parent_url %}
+                    <a href="{{ breadcrumb_parent_url }}" class="text-decoration-none text-muted">{{ breadcrumb_parent }}</a>
+                {% else %}
+                    <span class="text-muted">{{ breadcrumb_parent }}</span>
+                {% endif %}
+            </li>
+        {% endif %}
+        <li class="breadcrumb-item active text-dark fw-bold" aria-current="page" style="color: var(--admin-navy) !important;">
+            {% firstof page_title dashboard_title "Overview" %}
+        </li>
+    </ol>
+</nav>

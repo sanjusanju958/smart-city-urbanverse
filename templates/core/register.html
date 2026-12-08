@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create Account — UrbanVerse{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/falling_leaves.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Top-Right Return to Home Floating Button -->
+<a href="/" class="btn-top-right-home" title="Return to UrbanVerse Home">
+    <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+    <span>Back to UrbanVerse Home</span>
+</a>
+
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 48px 16px; background: radial-gradient(circle at 50% 30%, rgba(20, 224, 180, 0.08) 0%, rgba(250, 252, 254, 1) 70%);">
+    <div class="glass-card" style="width: 100%; max-width: 500px; padding: 40px 36px; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg);">
+        <!-- Brand Header -->
+        <div style="text-align: center; margin-bottom: 26px;">
+            <a href="/" style="display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px; text-decoration: none;">
+                <picture>
+                    <source srcset="{% static 'assets/logo-full.webp' %}" type="image/webp">
+                    <img src="{% static 'assets/logo-full.png' %}" alt="UrbanVerse Logo" height="46" style="object-fit: contain; max-width: 220px;">
+                </picture>
+            </a>
+            <h1 style="font-size: 1.45rem; font-weight: 700; color: var(--navy); margin-bottom: 6px;">Create Your Account</h1>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">Join the next-gen AI-powered smart city planning platform</p>
+        </div>
+
+        <!-- Registration Form -->
+        <form method="post" action="{% url 'core:register' %}" id="register-form" style="display: flex; flex-direction: column; gap: 16px;">
+            {% csrf_token %}
+
+            <!-- Non-field Errors -->
+            {% if form.non_field_errors %}
+            <div style="padding: 10px 14px; background: rgba(239, 68, 68, 0.1); border-left: 3px solid #EF4444; border-radius: var(--radius-sm); font-size: 0.85rem; color: #DC2626;">
+                {% for err in form.non_field_errors %}{{ err }}<br>{% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Full Name -->
+            <div>
+                <label for="id_full_name" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--navy); margin-bottom: 5px;">Full Name</label>
+                {{ form.full_name }}
+                {% if form.full_name.errors %}
+                <span class="field-error-text">{{ form.full_name.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <!-- Email Address -->
+            <div>
+                <label for="id_email" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--navy); margin-bottom: 5px;">Email Address</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                <span class="field-error-text">{{ form.email.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <!-- Role Designation -->
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                    <label for="id_role" style="font-size: 0.86rem; font-weight: 600; color: var(--navy);">Designated Role</label>
+                    <span style="font-size: 0.72rem; color: var(--green-dark); font-weight: 600;">Workspace Type</span>
+                </div>
+                {{ form.role }}
+                {% if form.role.errors %}
+                <span class="field-error-text">{{ form.role.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <!-- Password -->
+            <div>
+                <label for="id_password" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--navy); margin-bottom: 5px;">Password</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                <span class="field-error-text">{{ form.password.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <!-- Confirm Password -->
+            <div>
+                <label for="id_password_confirm" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--navy); margin-bottom: 5px;">Confirm Password</label>
+                {{ form.password_confirm }}
+                {% if form.password_confirm.errors %}
+                <span class="field-error-text">{{ form.password_confirm.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn-primary-green" style="width: 100%; padding: 14px; margin-top: 8px; font-size: 0.98rem;">
+                <span>Create Account &amp; Access Workspace</span>
+                <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+            </button>
+        </form>
+
+        <!-- Existing Account Sign In -->
+        <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-light); text-align: center; display: flex; flex-direction: column; gap: 12px;">
+            <span style="font-size: 0.88rem; color: var(--text-body);">
+                Already have an account? 
+                <a href="{% url 'core:login' %}" style="font-weight: 700; color: var(--green);">Sign In here &rarr;</a>
+            </span>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-input {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 0.92rem;
+    font-family: inherit;
+    border: 1.5px solid var(--border-light);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    color: var(--navy);
+    outline: none;
+    transition: all var(--transition-fast);
+}
+.form-input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+}
+.field-error-text {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.78rem;
+    color: #DC2626;
+    font-weight: 500;
+}
+select.form-input {
+    cursor: pointer;
+    background-color: var(--bg-surface);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+    }
+
+    const registerForm = document.getElementById('register-form');
+    if (registerForm) {
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const submitBtn = registerForm.querySelector('button[type="submit"]');
+            if (submitBtn) submitBtn.disabled = true;
+
+            const formData = new FormData(registerForm);
+            fetch(registerForm.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(async (res) => {
+                const html = await res.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const fieldErrors = doc.querySelectorAll('.field-error-text, .alert-danger');
+
+                if (!res.ok || (fieldErrors.length > 0 && !res.redirected)) {
+                    // VALIDATION FAILED: Do NOT show success animation
+                    if (submitBtn) submitBtn.disabled = false;
+                    // Replace form contents with updated errors from response
+                    const newForm = doc.getElementById('register-form');
+                    if (newForm) {
+                        registerForm.innerHTML = newForm.innerHTML;
+                        if (window.lucide) window.lucide.createIcons();
+                    } else {
+                        registerForm.submit();
+                    }
+                    return;
+                }
+
+                // SUCCESS CONFIRMED BY BACKEND:
+                const redirectUrl = res.url && !res.url.includes('/register/') ? res.url : "{% url 'core:role_redirect' %}";
+
+                if (window.UrbanVerseSuccessAnimation) {
+                    window.UrbanVerseSuccessAnimation.play({
+                        initialLabel: 'REGISTERING',
+                        successLabel: 'Completed',
+                        subtext: 'Generating civic cryptographic keys...',
+                        successSubtext: 'Account initialized & verified',
+                        duration: 1200,
+                        holdDuration: 1300,
+                        onComplete: () => {
+                            window.location.href = redirectUrl;
+                        }
+                    });
+                } else {
+                    window.location.href = redirectUrl;
+                }
+            })
+            .catch(err => {
+                console.error('Registration submit error:', err);
+                if (submitBtn) submitBtn.disabled = false;
+                registerForm.submit();
+            });
+        });
+    }
+});
+</script>
+{% endblock %}
+
+{% block app_scripts %}{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/falling_leaves.js' %}"></script>
+{% endblock %}
+

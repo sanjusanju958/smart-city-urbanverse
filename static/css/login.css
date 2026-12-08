@@ -1,0 +1,679 @@
+/**
+ * UrbanVerse - 3D Logo Landing & Glassmorphism Login Card Styles
+ * Hand-written CSS, GPU-accelerated transforms, responsive layout.
+ */
+
+:root {
+    --login-mint: #10B981;
+    --login-teal: #14B8A6;
+    --login-sky: #0284C7;
+    --login-navy: #0B2A5B;
+    --login-card-bg: rgba(255, 255, 255, 0.90);
+    --login-card-border: rgba(255, 255, 255, 0.95);
+    --login-shadow: 0 24px 50px -12px rgba(11, 42, 91, 0.12), 0 0 0 1px rgba(20, 224, 180, 0.14);
+}
+
+/* ==========================================================================
+   1. FULL-SCREEN LOGOUT 3D LOGO LOADING OVERLAY
+   ========================================================================== */
+.logout-fullscreen-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 38%, #FFFFFF 0%, #F0FDF9 45%, #E0F2FE 100%);
+    perspective: 1200px;
+    -webkit-perspective: 1200px;
+    perspective-origin: 50% 45%;
+    overflow: hidden;
+    opacity: 1;
+    pointer-events: all;
+    will-change: opacity, transform;
+}
+
+.loader-particles-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.loader-center-content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 500px;
+    padding: 20px;
+}
+
+/* 3D Logo Stage in Center Screen */
+.fullscreen-logo-stage {
+    position: relative;
+    width: 440px;
+    height: 220px;
+    margin: 0 auto 24px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+    z-index: 15;
+    will-change: transform, opacity;
+}
+
+/* 3D Logo Wrapper */
+.logo-3d-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform-origin: center center;
+    will-change: transform, opacity;
+}
+
+/* Logo Layers */
+.logo-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+.logo-layer img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* Ground Landing Effects (Beneath Logo) */
+.landing-ground-effect {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    height: 40px;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+
+/* Soft Ground Shadow Ring */
+.landing-shadow {
+    position: absolute;
+    width: 220px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.44) 0%, rgba(2, 132, 199, 0.20) 45%, transparent 72%);
+    filter: blur(5px);
+    opacity: 0;
+    transform: scale(0.2);
+    will-change: transform, opacity;
+}
+
+/* Green/Teal Ripple Pulse */
+.landing-ripple {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 2px solid rgba(20, 224, 180, 0.75);
+    box-shadow: 0 0 18px rgba(20, 224, 180, 0.45);
+    opacity: 0;
+    transform: scale(0.1);
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+/* Particle / Leaf Sparks */
+.landing-sparks-container {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    left: 50%;
+    top: 50%;
+    pointer-events: none;
+}
+
+.spark-particle {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+/* Full-screen Loading Status Bar */
+.loader-status-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-top: 6px;
+    z-index: 20;
+}
+
+.loader-status-text {
+    margin-bottom: 14px;
+}
+
+.loader-status-text .loader-title {
+    display: block;
+    font-family: var(--font-heading, 'Poppins', sans-serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--login-navy);
+    letter-spacing: -0.01em;
+}
+
+.loader-status-text .loader-subtitle {
+    display: block;
+    font-size: 0.86rem;
+    color: #64748B;
+    margin-top: 3px;
+}
+
+.loader-progress-track {
+    width: 240px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(2, 132, 199, 0.12);
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.loader-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #10B981, #14B8A6, #0284C7);
+    border-radius: 999px;
+    transition: width 0.15s ease-out;
+}
+
+/* ==========================================================================
+   2. CLEAN LOGIN PAGE (CENTERED GLASS CARD - NO LOGO AT TOP OF PAGE)
+   ========================================================================== */
+.login-universe-wrapper {
+    min-height: 100vh;
+    width: 100%;
+    position: relative;
+    overflow-x: hidden;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+    background: radial-gradient(135% 100% at 50% 12%, #FFFFFF 0%, #F0FDF9 48%, #E0F2FE 100%);
+}
+
+/* Floating faint green/teal particles canvas for login page */
+.particles-bg-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Centered Glassmorphism Login Card Container */
+.login-card-container {
+    position: relative;
+    z-index: 20;
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+}
+
+.login-glass-card {
+    width: 100%;
+    background: var(--login-card-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1.5px solid var(--login-card-border);
+    border-radius: 24px;
+    box-shadow: var(--login-shadow);
+    padding: 36px 32px;
+    position: relative;
+    z-index: 20;
+    will-change: transform, opacity;
+}
+
+/* Compact Brand Header INSIDE Card */
+.card-brand-header {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.card-brand-logo-wrap {
+    display: inline-block;
+    margin-bottom: 12px;
+    transition: transform 0.25s ease;
+    text-decoration: none;
+}
+
+.card-brand-logo-wrap:hover {
+    transform: scale(1.04);
+}
+
+.card-brand-logo-img {
+    height: 48px;
+    max-width: 230px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+}
+
+.card-brand-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--login-navy);
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+}
+
+.card-brand-subtitle {
+    font-size: 0.86rem;
+    color: #64748B;
+    margin-bottom: 0;
+}
+
+/* Form Groups & Inputs */
+.login-form-group {
+    margin-bottom: 18px;
+    width: 100%;
+}
+
+.login-form-label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--login-navy);
+    margin-bottom: 6px;
+    text-align: left;
+}
+
+/* Comprehensive Full-Width Styling for ALL Form Inputs */
+.login-form-group input,
+.login-glass-card input[type="text"],
+.login-glass-card input[type="email"],
+.login-glass-card input[type="password"],
+.login-glass-card .form-control,
+.login-glass-card .form-input,
+.login-input {
+    width: 100% !important;
+    display: block !important;
+    height: 48px !important;
+    padding: 12px 16px !important;
+    font-size: 0.95rem !important;
+    font-family: inherit !important;
+    border: 1.5px solid #CBD5E1 !important;
+    border-radius: 12px !important;
+    background: #FFFFFF !important;
+    color: var(--login-navy) !important;
+    outline: none !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.login-form-group input:focus,
+.login-form-group input:focus-visible,
+.login-glass-card input:focus,
+.login-glass-card input:focus-visible,
+.login-glass-card .form-control:focus,
+.login-glass-card .form-input:focus,
+.login-input:focus {
+    border-color: #10B981 !important;
+    box-shadow: 0 0 0 3.5px rgba(16, 185, 129, 0.22) !important;
+    outline: none !important;
+    background: #FFFFFF !important;
+}
+
+/* Flash Messages & Validation Alerts inside Login Card */
+.login-glass-card .alert,
+.login-glass-card .alert-info,
+.login-glass-card .alert-success,
+.login-glass-card .alert-danger,
+.login-glass-card .alert-warning {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 12px 16px !important;
+    border-radius: 12px !important;
+    font-size: 0.86rem !important;
+    font-weight: 500 !important;
+    line-height: 1.4 !important;
+    margin-bottom: 16px !important;
+    box-sizing: border-box !important;
+}
+
+.login-glass-card .alert-info,
+.login-glass-card .alert-success {
+    background: #ECFDF5 !important;
+    border: 1px solid #A7F3D0 !important;
+    color: #065F46 !important;
+}
+
+.login-glass-card .alert-danger {
+    background: #FEF2F2 !important;
+    border: 1px solid #FECACA !important;
+    color: #991B1B !important;
+}
+
+.login-glass-card .alert-warning {
+    background: #FFFBEB !important;
+    border: 1px solid #FDE68A !important;
+    color: #92400E !important;
+}
+
+/* Login Submit Button */
+.btn-login-submit {
+    width: 100%;
+    padding: 13px 20px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    font-family: inherit;
+    color: #FFFFFF;
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.4);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    margin-top: 4px;
+}
+
+.btn-login-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -4px rgba(16, 185, 129, 0.5);
+    filter: brightness(1.03);
+}
+
+.btn-login-submit:active {
+    transform: translateY(0);
+}
+
+/* 1-Click Demo Accounts Quick-Fill Box */
+.demo-accounts-panel {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 20px;
+}
+
+.demo-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.demo-tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748B;
+}
+
+.demo-pill-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #059669;
+    background: rgba(16, 185, 129, 0.12);
+    padding: 2px 8px;
+    border-radius: 20px;
+}
+
+.demo-grid-2x2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.btn-demo-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--login-navy);
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    text-align: left;
+}
+
+.btn-demo-pill:hover {
+    border-color: var(--login-teal);
+    background: #F0FDF4;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.12);
+}
+
+.btn-demo-pill.demo-admin:hover { border-color: #8B5CF6; background: #F5F3FF; }
+.btn-demo-pill.demo-planner:hover { border-color: #0284C7; background: #F0F9FF; }
+.btn-demo-pill.demo-analyst:hover { border-color: #10B981; background: #ECFDF5; }
+.btn-demo-pill.demo-viewer:hover { border-color: #F59E0B; background: #FFFBEB; }
+
+/* Bottom Nav Links */
+.card-footer-nav {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #E2E8F0;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.card-footer-nav .sub-link {
+    font-size: 0.85rem;
+    color: #64748B;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.card-footer-nav .sub-link strong {
+    color: var(--login-mint);
+}
+
+.card-footer-nav .sub-link:hover {
+    color: var(--login-navy);
+}
+
+.viewer-transparency-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: #F0F9FF;
+    border: 1px solid #BAE6FD;
+    color: #0284C7;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.18s ease;
+}
+
+.viewer-transparency-pill:hover {
+    background: #E0F2FE;
+    color: #0369A1;
+    transform: translateY(-1px);
+}
+
+/* Floating Return Home Button */
+.btn-floating-home {
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 4px 14px rgba(11, 42, 91, 0.08);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--login-navy);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-floating-home:hover {
+    background: #FFFFFF;
+    color: var(--login-mint);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(11, 42, 91, 0.12);
+}
+
+/* Logout Transition Overlay */
+.logout-transition-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #FFFFFF;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.logout-transition-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.logout-logo-shrink {
+    width: 160px;
+    height: auto;
+    object-fit: contain;
+    transform: scale(1.1);
+    opacity: 0;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+}
+
+.logout-transition-overlay.active .logout-logo-shrink {
+    transform: scale(0.9);
+    opacity: 1;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 768px) {
+    .fullscreen-logo-stage {
+        width: 340px;
+        height: 170px;
+    }
+    .login-glass-card {
+        padding: 30px 24px;
+        border-radius: 20px;
+    }
+    .btn-floating-home {
+        top: 14px;
+        right: 14px;
+        padding: 8px 14px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .login-universe-wrapper {
+        padding: 50px 12px 24px 12px;
+    }
+    .fullscreen-logo-stage {
+        width: 270px;
+        height: 135px;
+        margin-bottom: 16px;
+    }
+    .loader-status-text .loader-title {
+        font-size: 1.05rem;
+    }
+    .loader-progress-track {
+        width: 180px;
+    }
+    .login-glass-card {
+        padding: 26px 18px;
+    }
+    .card-brand-logo-img {
+        height: 40px;
+    }
+    .card-brand-title {
+        font-size: 1.2rem;
+    }
+    .demo-grid-2x2 {
+        grid-template-columns: 1fr;
+    }
+    .btn-floating-home {
+        top: 10px;
+        right: 10px;
+        padding: 6px 12px;
+        font-size: 0.75rem;
+    }
+}
+
+/* Reduced Motion Mode */
+@media (prefers-reduced-motion: reduce) {
+    .fullscreen-logo-stage,
+    .logo-3d-wrapper,
+    .logo-layer,
+    .login-glass-card,
+    .landing-shadow,
+    .landing-ripple,
+    .spark-particle {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+    .particles-bg-canvas,
+    .loader-particles-canvas {
+        display: none !important;
+    }
+}

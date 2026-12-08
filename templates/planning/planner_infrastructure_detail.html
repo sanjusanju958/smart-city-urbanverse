@@ -1,0 +1,137 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}{{ proposal.title }} — Infrastructure Proposal — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2">
+    <a href="{% url 'planning:planner_infrastructure' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>All Proposals
+    </a>
+    {% if can_edit %}
+    <a href="{% url 'planning:planner_infrastructure_edit' proposal.pk %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-pencil-square me-1"></i>Edit Proposal
+    </a>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Header Card -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="p-3 bg-warning-subtle text-warning rounded-3 fs-2">
+                            <i class="bi bi-cone-striped"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <h2 class="h4 fw-bold mb-0 text-dark">{{ proposal.title }}</h2>
+                                <span class="badge bg-light text-dark border">{{ proposal.get_category_display }}</span>
+                                <span class="badge bg-{{ proposal.status|lower }}-subtle text-dark border">{{ proposal.get_status_display }}</span>
+                            </div>
+                            <p class="text-muted small mb-0">
+                                <i class="bi bi-geo-alt me-1"></i>{{ proposal.city.name }}, {{ proposal.city.state }}
+                                {% if proposal.project %}
+                                    | Associated Project: <a href="{% url 'planning:planner_project_detail' proposal.project.pk %}" class="text-decoration-none text-primary">{{ proposal.project.title }}</a>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <span class="text-muted small">Estimated Expenditure</span>
+                        <div class="h3 fw-bold text-dark mb-0">₹{{ proposal.estimated_budget|floatformat:2 }}</div>
+                        <span class="badge bg-light text-muted border small">Author: {{ proposal.created_by.username }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Requirements & Specifications -->
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-gear-wide-connected text-primary me-2"></i>Technical Requirements & Specifications
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-secondary mb-0">{{ proposal.requirements|linebreaksbr }}</p>
+            </div>
+        </div>
+
+        {% if proposal.expected_outcomes %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                        <i class="bi bi-graph-up text-success me-2"></i>Expected Deliverables & Outcomes
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-secondary mb-0">{{ proposal.expected_outcomes|linebreaksbr }}</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Sidebar Metadata -->
+    <div class="col-12 col-lg-4">
+        {% if next_statuses %}
+        <div class="card border-0 shadow-sm mb-3" id="review-panel">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-clipboard-check text-primary me-2"></i>Administrative Review
+                </h5>
+            </div>
+            <div class="card-body p-3">
+                <form method="post" action="{% url 'planning:admin_infrastructure_status' proposal.pk %}">
+                    {% csrf_token %}
+                    <label class="form-label small fw-semibold text-secondary" for="infra-review-comments">Reviewer Notes</label>
+                    <textarea name="comments" id="infra-review-comments" rows="3" class="form-control form-control-sm mb-2" placeholder="Required when rejecting."></textarea>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for value, label in next_statuses %}
+                            <button type="submit" name="status" value="{{ value }}" class="btn btn-sm {% if value == 'REJECTED' %}btn-outline-danger{% else %}btn-success{% endif %}">
+                                {{ label }}
+                            </button>
+                        {% endfor %}
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-info-circle text-primary me-2"></i>Proposal Details
+                </h5>
+            </div>
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Target City:</span>
+                    <span class="fw-semibold text-dark">{{ proposal.city.name }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Category:</span>
+                    <span class="fw-semibold text-dark">{{ proposal.get_category_display }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Created By:</span>
+                    <span class="fw-semibold text-dark">{{ proposal.created_by.get_full_name|default:proposal.created_by.username }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Created On:</span>
+                    <span class="fw-semibold text-dark">{{ proposal.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 small">
+                    <span class="text-muted">Last Updated:</span>
+                    <span class="fw-semibold text-dark">{{ proposal.updated_at|date:"M d, Y H:i" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

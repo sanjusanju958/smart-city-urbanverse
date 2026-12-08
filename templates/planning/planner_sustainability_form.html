@@ -1,0 +1,88 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}{% if is_edit %}Edit Sustainability Initiative{% else %}New Sustainability Initiative{% endif %} — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'planning:planner_sustainability' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Sustainability
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-tree text-success me-2"></i>{% if is_edit %}Edit Sustainability Initiative{% else %}Initiate Municipal Sustainability Action{% endif %}
+                </h5>
+                <span class="badge bg-light text-muted border small font-monospace">Phase 5 Module</span>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger p-2 small mb-3">
+                            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-secondary">Initiative Title *</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-semibold text-secondary">Target City *</label>
+                            {{ form.city }}
+                            {% if form.city.errors %}<div class="text-danger small mt-1">{{ form.city.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-semibold text-secondary">Linked Development Project (Optional)</label>
+                            {{ form.project }}
+                            {% if form.project.errors %}<div class="text-danger small mt-1">{{ form.project.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-secondary">Ecological Focus Area *</label>
+                            {{ form.focus_area }}
+                            {% if form.focus_area.errors %}<div class="text-danger small mt-1">{{ form.focus_area.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-secondary">Targets & Quantitative Milestones *</label>
+                            {{ form.targets }}
+                            <div class="form-text small">Define explicit metrics (e.g. 20 MW solar generation, 35% reduction in biological waste to landfill).</div>
+                            {% if form.targets.errors %}<div class="text-danger small mt-1">{{ form.targets.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-secondary">Expected Environmental & Public Health Benefits</label>
+                            {{ form.expected_benefits }}
+                            {% if form.expected_benefits.errors %}<div class="text-danger small mt-1">{{ form.expected_benefits.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-secondary">Initiative Overview & Scope *</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12 pt-3 border-top d-flex justify-content-between align-items-center">
+                            {% if is_edit %}<a href="{% url 'planning:planner_sustainability_detail' initiative.pk %}" class="btn btn-outline-secondary">Cancel</a>{% else %}<a href="{% url 'planning:planner_sustainability' %}" class="btn btn-outline-secondary">Cancel</a>{% endif %}
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-check2 me-1"></i>{% if is_edit %}Save Changes{% else %}Create Initiative{% endif %}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

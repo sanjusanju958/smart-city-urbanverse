@@ -1,0 +1,215 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}My Planning Projects — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'planning:planner_city_proposal_create' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-circle me-1"></i>New Project Proposal
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Filter Tabs (Scoped to Planner Portfolio) -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <ul class="nav nav-pills flex-grow-1">
+                    <li class="nav-item">
+                        <a class="nav-link {% if status_tab == 'all' or not status_tab %}active{% endif %}" href="{% url 'planning:planner_my_projects' %}?tab=all">
+                            All Projects <span class="badge bg-secondary ms-1">{{ tab_counts.all }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if status_tab == 'drafts' %}active{% endif %}" href="{% url 'planning:planner_my_projects' %}?tab=drafts">
+                            Drafts <span class="badge bg-light text-dark border ms-1">{{ tab_counts.drafts }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if status_tab == 'pending' %}active{% endif %}" href="{% url 'planning:planner_my_projects' %}?tab=pending">
+                            Pending Review <span class="badge bg-warning text-dark ms-1">{{ tab_counts.pending }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if status_tab == 'approved' %}active{% endif %}" href="{% url 'planning:planner_my_projects' %}?tab=approved">
+                            Approved <span class="badge bg-success ms-1">{{ tab_counts.approved }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if status_tab == 'in_progress' %}active{% endif %}" href="{% url 'planning:planner_my_projects' %}?tab=in_progress">
+                            In Progress <span class="badge bg-primary ms-1">{{ tab_counts.in_progress }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if status_tab == 'completed' %}active{% endif %}" href="{% url 'planning:planner_my_projects' %}?tab=completed">
+                            Completed <span class="badge bg-info ms-1">{{ tab_counts.completed }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if status_tab == 'rejected' %}active{% endif %}" href="{% url 'planning:planner_my_projects' %}?tab=rejected">
+                            Returned / Rejected <span class="badge bg-danger ms-1">{{ tab_counts.rejected }}</span>
+                        </a>
+                    </li>
+                </ul>
+                <span class="badge bg-light text-muted border small font-monospace">Portfolio: {{ user.username }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-3">
+                <form method="get" class="row g-2 align-items-center">
+                    <input type="hidden" name="tab" value="{{ status_tab }}">
+
+                    <div class="col-12 col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0" placeholder="Search my project title, code, location...">
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <select name="city" class="form-select">
+                            <option value="">All Municipal Cities</option>
+                            {% for c in cities %}
+                                <option value="{{ c.id }}" {% if city_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+                            {% for code, label in category_choices %}
+                                <option value="{{ code }}" {% if category_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+                        {% if search_query or city_filter or category_filter %}
+                            <a href="{% url 'planning:planner_my_projects' %}?tab={{ status_tab }}" class="btn btn-outline-secondary" title="Reset">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Projects Table -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-kanban text-primary me-2"></i>My Planning Initiatives ({{ total_count }})
+                </h5>
+                <span class="badge bg-light text-muted border small font-monospace">Tab: {{ status_tab|default:"all"|upper }}</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Project Title & Code</th>
+                                <th>City</th>
+                                <th>Category</th>
+                                <th>Budget</th>
+                                <th>Progress</th>
+                                <th>Status</th>
+                                <th class="text-end pe-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in projects %}
+                                <tr>
+                                    <td class="ps-3">
+                                        <div class="fw-bold text-dark">
+                                            <a href="{% url 'planning:planner_project_detail' p.pk %}" class="text-decoration-none text-dark">
+                                                {{ p.title }}
+                                            </a>
+                                        </div>
+                                        <span class="text-muted small font-monospace">{{ p.code }}</span>
+                                    </td>
+                                    <td>{{ p.city.name }}</td>
+                                    <td><span class="badge bg-light text-dark border small">{{ p.get_category_display }}</span></td>
+                                    <td>₹{{ p.budget|floatformat:2 }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2" style="width: 120px;">
+                                            <div class="progress flex-grow-1" style="height: 6px;">
+                                                <div class="progress-bar bg-success" style="width: {{ p.progress_percentage }}%;"></div>
+                                            </div>
+                                            <span class="small text-muted">{{ p.progress_percentage }}%</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if p.status == 'DRAFT' %}
+                                            <span class="badge bg-light text-dark border">Draft</span>
+                                        {% elif p.status == 'PENDING_REVIEW' %}
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Pending Review</span>
+                                        {% elif p.status == 'APPROVED' %}
+                                            <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle me-1"></i>Approved</span>
+                                        {% elif p.status == 'IN_PROGRESS' %}
+                                            <span class="badge bg-primary-subtle text-primary"><i class="bi bi-gear me-1"></i>In Progress</span>
+                                        {% elif p.status == 'COMPLETED' %}
+                                            <span class="badge bg-info-subtle text-info"><i class="bi bi-award me-1"></i>Completed</span>
+                                        {% elif p.status == 'REJECTED' %}
+                                            <span class="badge bg-danger-subtle text-danger"><i class="bi bi-x-circle me-1"></i>Rejected</span>
+                                        {% elif p.status == 'ON_HOLD' %}
+                                            <span class="badge bg-secondary"><i class="bi bi-pause-circle me-1"></i>On Hold</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <div class="d-inline-flex gap-1">
+                                            <a href="{% url 'planning:planner_project_detail' p.pk %}" class="btn btn-outline-secondary btn-sm" title="View Project Details">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            {% if p.status == 'DRAFT' or p.status == 'REJECTED' or p.status == 'APPROVED' or p.status == 'IN_PROGRESS' %}
+                                                <a href="{% url 'planning:planner_project_edit' p.pk %}" class="btn btn-outline-primary btn-sm" title="Edit Parameters">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-5 text-muted">
+                                        <i class="bi bi-folder-x fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                                        <div class="fw-semibold">No planning projects match this filter</div>
+                                        <p class="small mb-3">Draft a new municipal development proposal to start tracking.</p>
+                                        <a href="{% url 'planning:planner_city_proposal_create' %}" class="btn btn-primary btn-sm">Draft New Proposal</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                    <div class="p-3 border-top d-flex justify-content-between align-items-center">
+                        <span class="small text-muted">
+                            Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                        <ul class="pagination pagination-sm mb-0">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&tab={{ status_tab }}&q={{ search_query }}&city={{ city_filter }}&category={{ category_filter }}">&laquo; Previous</a></li>
+                            {% endif %}
+                            <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                            {% if page_obj.has_next %}
+                                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&tab={{ status_tab }}&q={{ search_query }}&city={{ city_filter }}&category={{ category_filter }}">Next &raquo;</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

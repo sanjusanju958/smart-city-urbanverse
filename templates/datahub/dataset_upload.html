@@ -1,0 +1,167 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Upload Municipal Dataset — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'datahub:dataset_list' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>All Datasets
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-cloud-arrow-up text-primary me-2"></i>Upload Municipal Civic Dataset
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" id="datasetUploadForm" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger p-2 small mb-3">
+                            {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Dataset Title <span class="text-danger">*</span></label>
+                        {{ form.title }}
+                        {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-bold text-secondary">Domain Category <span class="text-danger">*</span></label>
+                            {{ form.category }}
+                            {% if form.category.errors %}<div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-bold text-secondary">Municipal Jurisdiction</label>
+                            {{ form.city }}
+                            {% if form.city.errors %}<div class="text-danger small mt-1">{{ form.city.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Data Source / Originating Agency <span class="text-danger">*</span></label>
+                        {{ form.data_source }}
+                        {% if form.data_source.errors %}<div class="text-danger small mt-1">{{ form.data_source.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Dataset Description & Scope</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3 p-3 bg-light rounded-3 border">
+                        <label class="form-label small fw-bold text-secondary">Dataset File (CSV or XLSX) <span class="text-danger">*</span></label>
+                        {{ form.file }}
+                        <div class="form-text small text-muted mt-1">
+                            Supported file formats: <strong>.csv</strong>, <strong>.xlsx</strong>. Maximum file size: <strong>25 MB</strong>. Binary code, macros, and executable payloads are strictly prohibited.
+                        </div>
+                        {% if form.file.errors %}<div class="text-danger small mt-1">{{ form.file.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-check mb-4">
+                        {{ form.is_public }}
+                        <label class="form-check-label small text-secondary" for="{{ form.is_public.id_for_label }}">
+                            <strong>Public Transparency:</strong> Allow citizens and Public Viewers to explore summarized analytics derived from this dataset.
+                        </label>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <a href="{% url 'datahub:dataset_list' %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-sm px-4">
+                            <i class="bi bi-cloud-check me-1"></i>Ingest & Profile Dataset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const uploadForm = document.getElementById('datasetUploadForm');
+    if (uploadForm && window.UrbanVerseSuccessAnimation) {
+        uploadForm.addEventListener('submit', function(e) {
+            const fileInput = uploadForm.querySelector('input[type="file"]');
+            if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                return; // Let standard HTML5 validation handle missing file
+            }
+
+            e.preventDefault();
+            const submitBtn = uploadForm.querySelector('button[type="submit"]');
+            if (submitBtn) submitBtn.disabled = true;
+
+            const controller = window.UrbanVerseSuccessAnimation.startManual({
+                initialLabel: 'INGESTING DATASET',
+                subtext: 'Uploading civic dataset records...'
+            });
+
+            const formData = new FormData(uploadForm);
+            const xhr = new XMLHttpRequest();
+            xhr.open(uploadForm.method || 'POST', uploadForm.action || window.location.href);
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+            xhr.upload.onprogress = function(event) {
+                if (event.lengthComputable) {
+                    const percent = Math.min(90, Math.round((event.loaded / event.total) * 90));
+                    controller.setProgress(percent, `Streaming ${Math.round(event.loaded / 1024)} KB of data...`);
+                }
+            };
+
+            xhr.onload = function() {
+                if (xhr.status >= 200 && xhr.status < 400) {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(xhr.responseText, 'text/html');
+                    const hasErrors = doc.querySelector('.alert-danger, .field-error-text, .text-danger');
+
+                    if (hasErrors && !xhr.responseURL.includes('/datasets/')) {
+                        controller.cancel();
+                        if (submitBtn) submitBtn.disabled = false;
+                        const newForm = doc.getElementById('datasetUploadForm');
+                        if (newForm) {
+                            uploadForm.innerHTML = newForm.innerHTML;
+                        } else {
+                            window.location.reload();
+                        }
+                        return;
+                    }
+
+                    controller.setProgress(100);
+                    controller.finish({
+                        successLabel: 'Completed',
+                        successSubtext: 'Dataset ingested & schema profiled',
+                        holdDuration: 1300,
+                        onComplete: () => {
+                            window.location.href = xhr.responseURL || "{% url 'datahub:dataset_list' %}";
+                        }
+                    });
+                } else {
+                    controller.cancel();
+                    if (submitBtn) submitBtn.disabled = false;
+                    uploadForm.submit();
+                }
+            };
+
+            xhr.onerror = function() {
+                controller.cancel();
+                if (submitBtn) submitBtn.disabled = false;
+                uploadForm.submit();
+            };
+
+            xhr.send(formData);
+        });
+    }
+});
+</script>
+{% endblock %}

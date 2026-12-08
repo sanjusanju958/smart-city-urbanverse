@@ -1,0 +1,564 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Administration Console — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex align-items-center gap-2">
+    <a href="{% url 'planning:admin_project_create' %}" class="btn btn-admin-primary">
+        <i data-lucide="plus-circle" style="width: 16px; height: 16px;"></i>
+        <span>Create Project</span>
+    </a>
+    <a href="{% url 'core:city_create' %}" class="btn btn-admin-secondary">
+        <i data-lucide="building-2" style="width: 16px; height: 16px;"></i>
+        <span>Add City</span>
+    </a>
+    <a href="{% url 'reports:admin_reports' %}" class="btn btn-admin-secondary">
+        <i data-lucide="file-bar-chart" style="width: 16px; height: 16px;"></i>
+        <span>Reports</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- 1. Platform-wide KPI Cards (Consistent Size, Structure, and Alignment) -->
+    <!-- Card 1: Users -->
+    <div class="col-6 col-lg-3">
+        <div class="admin-kpi-card">
+            <div>
+                <div class="admin-kpi-header">
+                    <span class="admin-kpi-label">Registered Users</span>
+                    <div class="admin-kpi-bubble kpi-bubble-lavender">
+                        <i data-lucide="users" style="width: 20px; height: 20px;"></i>
+                    </div>
+                </div>
+                <div class="admin-kpi-number">{{ total_users }}</div>
+                <div class="admin-kpi-subtext">Active across all roles</div>
+            </div>
+            <div class="admin-kpi-footer">
+                <a href="{% url 'accounts:user_list' %}" class="admin-kpi-link">
+                    <span>Manage User Roster</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: Cities -->
+    <div class="col-6 col-lg-3">
+        <div class="admin-kpi-card">
+            <div>
+                <div class="admin-kpi-header">
+                    <span class="admin-kpi-label">Municipal Cities</span>
+                    <div class="admin-kpi-bubble kpi-bubble-sky">
+                        <i data-lucide="building-2" style="width: 20px; height: 20px;"></i>
+                    </div>
+                </div>
+                <div class="admin-kpi-number">{{ total_cities }}</div>
+                <div class="admin-kpi-subtext">Smart municipal jurisdictions</div>
+            </div>
+            <div class="admin-kpi-footer">
+                <a href="{% url 'core:city_list' %}" class="admin-kpi-link">
+                    <span>City Jurisdictions</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: Departments -->
+    <div class="col-6 col-lg-3">
+        <div class="admin-kpi-card">
+            <div>
+                <div class="admin-kpi-header">
+                    <span class="admin-kpi-label">Departments</span>
+                    <div class="admin-kpi-bubble kpi-bubble-mint">
+                        <i data-lucide="network" style="width: 20px; height: 20px;"></i>
+                    </div>
+                </div>
+                <div class="admin-kpi-number">{{ total_departments }}</div>
+                <div class="admin-kpi-subtext">Divisions &amp; executing units</div>
+            </div>
+            <div class="admin-kpi-footer">
+                <a href="{% url 'core:department_list' %}" class="admin-kpi-link">
+                    <span>Department Roster</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 4: Total Projects -->
+    <div class="col-6 col-lg-3">
+        <div class="admin-kpi-card">
+            <div>
+                <div class="admin-kpi-header">
+                    <span class="admin-kpi-label">Urban Projects</span>
+                    <div class="admin-kpi-bubble kpi-bubble-emerald">
+                        <i data-lucide="folder-kanban" style="width: 20px; height: 20px;"></i>
+                    </div>
+                </div>
+                <div class="admin-kpi-number">{{ total_projects }}</div>
+                <div class="admin-kpi-subtext">Planned, active &amp; completed</div>
+            </div>
+            <div class="admin-kpi-footer">
+                <a href="{% url 'planning:admin_project_list' %}" class="admin-kpi-link">
+                    <span>Project Catalog</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 5: Active Projects -->
+    <div class="col-6 col-lg-3">
+        <div class="admin-kpi-card">
+            <div>
+                <div class="admin-kpi-header">
+                    <span class="admin-kpi-label">Active Projects</span>
+                    <div class="admin-kpi-bubble kpi-bubble-sky">
+                        <i data-lucide="activity" style="width: 20px; height: 20px;"></i>
+                    </div>
+                </div>
+                <div class="admin-kpi-number" style="color: var(--admin-sky-accent);">{{ active_projects }}</div>
+                <div class="admin-kpi-subtext">Approved and ongoing works</div>
+            </div>
+            <div class="admin-kpi-footer">
+                <a href="{% url 'planning:admin_project_list' %}?tab=in_progress" class="admin-kpi-link" style="color: var(--admin-sky-accent);">
+                    <span>View Ongoing Works</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 6: Pending Approval -->
+    <div class="col-6 col-lg-3">
+        <div class="admin-kpi-card">
+            <div>
+                <div class="admin-kpi-header">
+                    <span class="admin-kpi-label">Pending Approval</span>
+                    <div class="admin-kpi-bubble kpi-bubble-peach">
+                        <i data-lucide="clock" style="width: 20px; height: 20px;"></i>
+                    </div>
+                </div>
+                <div class="admin-kpi-number" style="color: var(--admin-peach-accent);">{{ pending_approvals }}</div>
+                <div class="admin-kpi-subtext">Proposals awaiting governance</div>
+            </div>
+            <div class="admin-kpi-footer">
+                <a href="{% url 'planning:admin_project_list' %}?tab=pending" class="admin-kpi-link" style="color: var(--admin-peach-accent);">
+                    <span>Review Pending Queue</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 7: Completed -->
+    <div class="col-6 col-lg-3">
+        <div class="admin-kpi-card">
+            <div>
+                <div class="admin-kpi-header">
+                    <span class="admin-kpi-label">Completed</span>
+                    <div class="admin-kpi-bubble kpi-bubble-emerald">
+                        <i data-lucide="check-circle-2" style="width: 20px; height: 20px;"></i>
+                    </div>
+                </div>
+                <div class="admin-kpi-number" style="color: var(--admin-green);">{{ completed_projects }}</div>
+                <div class="admin-kpi-subtext">Commissioned initiatives</div>
+            </div>
+            <div class="admin-kpi-footer">
+                <a href="{% url 'planning:admin_project_list' %}?tab=completed" class="admin-kpi-link">
+                    <span>Archived Deliveries</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 8: AI Telemetry -->
+    <div class="col-6 col-lg-3">
+        <div class="admin-kpi-card">
+            <div>
+                <div class="admin-kpi-header">
+                    <span class="admin-kpi-label">AI Telemetry</span>
+                    <div class="admin-kpi-bubble kpi-bubble-lavender">
+                        <i data-lucide="cpu" style="width: 20px; height: 20px;"></i>
+                    </div>
+                </div>
+                <div class="admin-kpi-number" style="color: var(--admin-lavender-accent);">{{ total_ai_requests }}</div>
+                <div class="admin-kpi-subtext">{{ total_ai_tokens|default:"0" }} tokens &bull; {{ ai_reliability }}% reliability</div>
+            </div>
+            <div class="admin-kpi-footer">
+                <a href="{% url 'ai_engine:admin_monitoring' %}" class="admin-kpi-link" style="color: var(--admin-lavender-accent);">
+                    <span>AI Telemetry Engine</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Visual Charts Section (Status, Category, and City Distributions) -->
+    <!-- Chart 1: Project Lifecycle -->
+    <div class="col-12 col-lg-4">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="pie-chart" style="width: 18px; height: 18px; color: var(--admin-green);"></i>
+                    <span>Lifecycle Distribution</span>
+                </h3>
+                <span class="badge-admin badge-admin-neutral">Real Data</span>
+            </div>
+            <div class="admin-card-body d-flex align-items-center justify-content-center">
+                {% if total_projects > 0 %}
+                    <div class="admin-chart-wrapper">
+                        <canvas id="projectStatusChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted p-4">
+                        <i data-lucide="pie-chart" style="width: 42px; height: 42px; color: #94A3B8; margin-bottom: 8px;"></i>
+                        <p class="mb-1 fw-bold text-dark">No projects recorded</p>
+                        <span class="small">Initiate projects to view lifecycle status analytics.</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 2: Projects by Category -->
+    <div class="col-12 col-lg-4">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="bar-chart-2" style="width: 18px; height: 18px; color: var(--admin-sky-accent);"></i>
+                    <span>Projects by Domain</span>
+                </h3>
+                <span class="badge-admin badge-admin-neutral">Urban Sectors</span>
+            </div>
+            <div class="admin-card-body d-flex align-items-center justify-content-center">
+                {% if total_projects > 0 %}
+                    <div class="admin-chart-wrapper">
+                        <canvas id="projectCategoryChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted p-4">
+                        <i data-lucide="bar-chart-2" style="width: 42px; height: 42px; color: #94A3B8; margin-bottom: 8px;"></i>
+                        <p class="mb-1 fw-bold text-dark">No category data yet</p>
+                        <span class="small">Projects will automatically populate sector metrics.</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 3: City-wise Project Allocation -->
+    <div class="col-12 col-lg-4">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="building" style="width: 18px; height: 18px; color: var(--admin-lavender-accent);"></i>
+                    <span>City-Wise Allocation</span>
+                </h3>
+                <span class="badge-admin badge-admin-neutral">Municipalities</span>
+            </div>
+            <div class="admin-card-body d-flex align-items-center justify-content-center">
+                {% if total_projects > 0 %}
+                    <div class="admin-chart-wrapper">
+                        <canvas id="cityAllocationChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted p-4">
+                        <i data-lucide="building" style="width: 42px; height: 42px; color: #94A3B8; margin-bottom: 8px;"></i>
+                        <p class="mb-1 fw-bold text-dark">No municipal city allocations</p>
+                        <span class="small">Assign projects to cities to render geographic distributions.</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Pending Review Queue & Recent Projects -->
+    <div class="col-12 col-lg-7">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="clock" style="width: 18px; height: 18px; color: var(--admin-peach-accent);"></i>
+                    <span>Pending Governance Queue</span>
+                </h3>
+                <a href="{% url 'planning:admin_project_list' %}?tab=pending" class="btn btn-admin-secondary btn-admin-sm">
+                    <span>View All ({{ pending_approvals }})</span>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if pending_queue %}
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Project Title</th>
+                                    <th>City Jurisdiction</th>
+                                    <th>Category</th>
+                                    <th>Submitted By</th>
+                                    <th class="text-end pe-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in pending_queue %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <a href="{% url 'planning:admin_project_detail' p.id %}" class="fw-bold text-decoration-none" style="color: var(--admin-navy);">
+                                                {{ p.title }}
+                                            </a>
+                                            <div class="small text-muted font-monospace">{{ p.code }}</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge-admin badge-admin-neutral">{{ p.city.name }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge-admin badge-admin-info">{{ p.get_category_display }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="small fw-semibold">{{ p.created_by.username|default:"System" }}</span>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <a href="{% url 'planning:admin_project_detail' p.id %}" class="btn btn-admin-primary btn-admin-sm">
+                                                <span>Review &amp; Decide</span>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center p-5 text-muted">
+                        <i data-lucide="check-circle-2" style="width: 42px; height: 42px; color: var(--admin-green); margin-bottom: 8px;"></i>
+                        <p class="mb-1 fw-bold text-dark">All Caught Up!</p>
+                        <span class="small">No urban planning projects currently pending administrative approval.</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Security Audit Activity Stream -->
+    <div class="col-12 col-lg-5">
+        <div class="admin-card h-100 mb-0">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="activity" style="width: 18px; height: 18px; color: var(--admin-green);"></i>
+                    <span>Live Audit Stream</span>
+                </h3>
+                <a href="{% url 'core:audit_log_list' %}" class="btn btn-admin-secondary btn-admin-sm">
+                    <span>Audit Trail</span>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_audits %}
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Event &bull; Actor</th>
+                                    <th>Details</th>
+                                    <th class="text-end pe-4">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for a in recent_audits %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <span class="badge-admin {% if a.action_type == 'LOGIN' %}badge-admin-success{% elif a.action_type == 'LOGOUT' %}badge-admin-neutral{% else %}badge-admin-purple{% endif %}" style="font-size: 0.68rem;">
+                                                {{ a.get_action_type_display }}
+                                            </span>
+                                            <div class="small fw-semibold mt-1" style="color: var(--admin-navy);">
+                                                {{ a.user.username|default:"System" }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="small text-truncate" style="max-width: 180px;" title="{{ a.description }}">
+                                                {{ a.description }}
+                                            </div>
+                                            <span class="font-monospace text-muted" style="font-size: 0.7rem;">{{ a.ip_address|default:"127.0.0.1" }}</span>
+                                        </td>
+                                        <td class="text-end pe-4 small text-muted text-nowrap">
+                                            {{ a.timestamp|timesince }} ago
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center p-5 text-muted">
+                        <i data-lucide="shield-check" style="width: 42px; height: 42px; color: #94A3B8; margin-bottom: 8px;"></i>
+                        <p class="mb-1 fw-bold text-dark">No audit events logged</p>
+                        <span class="small">Administrative activities will appear here in real-time.</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js CDN for Interactive Data Visualizations -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Landing Page Visual Theme Palette Tokens for Charts
+    const THEME = {
+        green: '#16A34A',
+        greenLight: '#22C55E',
+        teal: '#14E0B4',
+        navy: '#0B2A5B',
+        navyLight: '#123B7A',
+        lime: '#84E03A',
+        sky: '#0284C7',
+        lavender: '#7C3AED',
+        amber: '#F59E0B',
+        rose: '#E11D48',
+        slate: '#64748B'
+    };
+
+    // 1. Project Lifecycle Doughnut Chart
+    const statusCtx = document.getElementById('projectStatusChart');
+    if (statusCtx) {
+        const statusLabels = JSON.parse('{{ status_labels_json|escapejs }}');
+        const statusValues = JSON.parse('{{ status_values_json|escapejs }}');
+
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusValues,
+                    backgroundColor: [
+                        THEME.slate,      // Draft
+                        THEME.amber,      // Pending
+                        THEME.green,      // Approved
+                        THEME.sky,        // In Progress
+                        THEME.teal,       // Completed
+                        THEME.rose,       // Rejected
+                        '#EA580C'         // On Hold
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            boxWidth: 12,
+                            font: { family: 'Inter', size: 11 },
+                            color: '#475569'
+                        }
+                    }
+                },
+                cutout: '68%'
+            }
+        });
+    }
+
+    // 2. Project Category Bar Chart
+    const categoryCtx = document.getElementById('projectCategoryChart');
+    if (categoryCtx) {
+        const catLabels = JSON.parse('{{ category_labels_json|escapejs }}');
+        const catValues = JSON.parse('{{ category_values_json|escapejs }}');
+
+        new Chart(categoryCtx, {
+            type: 'bar',
+            data: {
+                labels: catLabels,
+                datasets: [{
+                    label: 'Projects',
+                    data: catValues,
+                    backgroundColor: THEME.green,
+                    borderRadius: 6,
+                    hoverBackgroundColor: THEME.teal
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1, color: '#64748B', font: { family: 'Inter', size: 11 } },
+                        grid: { color: 'rgba(11, 42, 91, 0.05)' }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#64748B',
+                            font: { family: 'Inter', size: 10 },
+                            maxRotation: 45,
+                            minRotation: 20
+                        },
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+
+    // 3. City-Wise Project Allocation Bar Chart
+    const cityCtx = document.getElementById('cityAllocationChart');
+    if (cityCtx) {
+        const cityLabels = JSON.parse('{{ city_labels_json|escapejs }}');
+        const cityValues = JSON.parse('{{ city_values_json|escapejs }}');
+
+        new Chart(cityCtx, {
+            type: 'bar',
+            data: {
+                labels: cityLabels,
+                datasets: [{
+                    label: 'Projects',
+                    data: cityValues,
+                    backgroundColor: THEME.navy,
+                    borderRadius: 6,
+                    hoverBackgroundColor: THEME.sky
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1, color: '#64748B', font: { family: 'Inter', size: 11 } },
+                        grid: { color: 'rgba(11, 42, 91, 0.05)' }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#64748B',
+                            font: { family: 'Inter', size: 10 },
+                            maxRotation: 40,
+                            minRotation: 15
+                        },
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+
+    // Re-initialize Lucide Icons for dynamic canvas widgets
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+    }
+});
+</script>
+{% endblock %}

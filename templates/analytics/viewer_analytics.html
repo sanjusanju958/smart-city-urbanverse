@@ -1,0 +1,147 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}{{ page_title }} — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex align-items-center gap-2">
+    <a href="{% url 'accounts:viewer_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+    </a>
+    <a href="{% url 'ai_engine:viewer_recommendations' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-stars me-1"></i>AI Recommendations
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Filter Bar -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-3">
+                <form method="get" class="row g-2 align-items-center">
+                    <div class="col-12 col-md-5">
+                        <label class="form-label small fw-semibold text-secondary mb-1">Filter by Municipality</label>
+                        <select name="city" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">All Municipalities</option>
+                            {% for c in cities %}
+                                <option value="{{ c.id }}" {% if city_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <label class="form-label small fw-semibold text-secondary mb-1">Filter by Urban Domain</label>
+                        <select name="domain" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">All Urban Domains</option>
+                            {% for code, label in domains %}
+                                <option value="{{ code }}" {% if domain_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-2 d-flex justify-content-md-end align-self-end">
+                        <a href="{% url 'analytics:viewer_analytics' %}" class="btn btn-outline-secondary btn-sm w-100">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold text-dark mb-0">
+            <i class="bi bi-bar-chart-fill text-primary me-2"></i>Published Urban Analytics & Civic Indicators
+            <span class="badge bg-secondary ms-1">{{ total_published }}</span>
+        </h6>
+        <span class="badge bg-primary-subtle text-primary border small">Empirical Municipal Benchmarks</span>
+    </div>
+
+    <!-- Analytics Runs Grid -->
+    {% for run in analytics_runs %}
+    <div class="col-12 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom-0 pt-3 pb-0 d-flex justify-content-between align-items-center">
+                <span class="badge bg-primary-subtle text-primary">
+                    <i class="bi 
+                        {% if run.domain == 'TRANSPORTATION' %}bi-car-front
+                        {% elif run.domain == 'POPULATION' %}bi-people
+                        {% elif run.domain == 'ENVIRONMENT' %}bi-cloud-sun
+                        {% elif run.domain == 'WATER' %}bi-droplet
+                        {% elif run.domain == 'WASTE' %}bi-trash
+                        {% elif run.domain == 'ENERGY' %}bi-lightning
+                        {% else %}bi-globe-americas{% endif %} me-1"></i>
+                    {{ run.get_domain_display }}
+                </span>
+                <span class="badge bg-success-subtle text-success small"><i class="bi bi-check2-circle me-1"></i>Published</span>
+            </div>
+            <div class="card-body p-3">
+                <h5 class="h6 fw-bold text-dark mb-1">{{ run.title }}</h5>
+                <div class="small text-muted mb-3">
+                    <i class="bi bi-geo-alt me-1"></i>{{ run.city.name|default:"Universal Municipality" }}
+                    &bull; <i class="bi bi-clock me-1"></i>{{ run.created_at|date:"M d, Y" }}
+                </div>
+
+                <!-- Summary Metrics Grid -->
+                <div class="p-3 bg-light rounded-3 mb-2">
+                    <strong class="small text-dark d-block mb-2">Computed Civic Indicators:</strong>
+                    <div class="row g-2">
+                        {% for k, v in run.summary_metrics.items %}
+                        <div class="col-6">
+                            <div class="p-2 bg-white rounded border small">
+                                <span class="text-muted d-block text-truncate" title="{{ k }}">{{ k|title }}</span>
+                                <span class="fw-bold text-dark">{{ v }}</span>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12 text-muted small">No aggregate metrics recorded.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-light border-0 py-2 px-3 small text-muted d-flex justify-content-between">
+                <span>Verified Model Computation</span>
+                <span class="text-primary fw-semibold"><i class="bi bi-shield-check me-1"></i>Certified</span>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm text-center py-5">
+            <div class="card-body">
+                <i class="bi bi-bar-chart text-muted fs-1 mb-3"></i>
+                <h5 class="fw-bold text-dark">No Published Analytics Available</h5>
+                <p class="text-secondary small mb-3">No urban indicator reports have been published for public transparency under the selected filters.</p>
+                <a href="{% url 'analytics:viewer_analytics' %}" class="btn btn-primary btn-sm">Reset Filters</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="col-12">
+        <nav aria-label="Analytics Pagination">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if domain_filter %}&domain={{ domain_filter }}{% endif %}{% if city_filter %}&city={{ city_filter }}{% endif %}">Previous</a>
+                    </li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}{% if domain_filter %}&domain={{ domain_filter }}{% endif %}{% if city_filter %}&city={{ city_filter }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if domain_filter %}&domain={{ domain_filter }}{% endif %}{% if city_filter %}&city={{ city_filter }}{% endif %}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

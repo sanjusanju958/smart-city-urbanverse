@@ -1,0 +1,172 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Sustainability & Climate Resilience — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'planning:planner_sustainability_create' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-tree me-1"></i>New Sustainability Initiative
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Header Banner -->
+    <div class="col-12">
+        <div class="admin-hero-banner">
+            <div class="d-flex align-items-center gap-3">
+                <div class="admin-kpi-icon" style="width: 54px; height: 54px; min-width: 54px; background: rgba(255,255,255,0.18); color: #FFFFFF; border-radius: var(--admin-radius-md);">
+                    <i data-lucide="leaf" style="width: 26px; height: 26px;"></i>
+                </div>
+                <div>
+                    <h2 class="admin-hero-title h5 fw-bold mb-1" style="color: #FFFFFF !important;">Municipal Sustainability & Climate Resilience</h2>
+                    <p class="admin-hero-subtitle small mb-0" style="color: rgba(255, 255, 255, 0.9) !important;">
+                        Targeted initiatives for environmental protection, green cover indices, renewable energy grids, water conservation, and emissions reduction.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Toolbar -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-3">
+                <form method="get" class="row g-2 align-items-center">
+                    <div class="col-12 col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0" placeholder="Search initiative, targets, description...">
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <select name="focus_area" class="form-select">
+                            <option value="">All Sustainability Areas</option>
+                            {% for code, label in focus_choices %}
+                                <option value="{{ code }}" {% if focus_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-2">
+                        <select name="city" class="form-select">
+                            <option value="">All Cities</option>
+                            {% for c in cities %}
+                                <option value="{{ c.id }}" {% if city_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-2">
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+                            {% for code, label in status_choices %}
+                                <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-1 d-flex gap-1">
+                        <button type="submit" class="btn btn-primary w-100" title="Apply Filter">
+                            <i class="bi bi-funnel"></i>
+                        </button>
+                        {% if search_query or focus_filter or city_filter or status_filter %}
+                            <a href="{% url 'planning:planner_sustainability' %}" class="btn btn-outline-secondary" title="Reset">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Initiatives Table -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-tree-fill text-success me-2"></i>Active Sustainability Initiatives ({{ total_count }})
+                </h5>
+                <span class="badge bg-light text-muted border small font-monospace">8 Environmental Focus Areas</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Initiative Title</th>
+                                <th>Focus Area</th>
+                                <th>City</th>
+                                <th>Targets & Milestones</th>
+                                <th>Author</th>
+                                <th>Status</th>
+                                <th class="text-end pe-3">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for init in initiatives %}
+                                <tr>
+                                    <td class="ps-3 fw-bold text-dark">
+                                        <a href="{% url 'planning:planner_sustainability_detail' init.pk %}" class="text-decoration-none text-dark">
+                                            {{ init.title }}
+                                        </a>
+                                    </td>
+                                    <td><span class="badge bg-success-subtle text-success border border-success-subtle">{{ init.get_focus_area_display }}</span></td>
+                                    <td>{{ init.city.name }}</td>
+                                    <td class="small text-secondary text-truncate" style="max-width: 240px;">{{ init.targets }}</td>
+                                    <td><span class="badge bg-light text-muted border small">{{ init.created_by.username }}</span></td>
+                                    <td>
+                                        {% if init.status == 'PROPOSED' %}
+                                            <span class="badge bg-light text-dark border">Proposed</span>
+                                        {% elif init.status == 'UNDER_REVIEW' %}
+                                            <span class="badge bg-warning text-dark">Under Review</span>
+                                        {% elif init.status == 'ACTIVE' %}
+                                            <span class="badge bg-success-subtle text-success">Active</span>
+                                        {% elif init.status == 'ACHIEVED' %}
+                                            <span class="badge bg-info-subtle text-info">Achieved</span>
+                                        {% elif init.status == 'DEFERRED' %}
+                                            <span class="badge bg-secondary">Deferred</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <a href="{% url 'planning:planner_sustainability_detail' init.pk %}" class="btn btn-outline-secondary btn-sm">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-5 text-muted">
+                                        <i class="bi bi-tree fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                                        <div class="fw-semibold">No sustainability initiatives found</div>
+                                        <p class="small mb-3">Initiate green infrastructure, renewable energy, or water conservation plans.</p>
+                                        <a href="{% url 'planning:planner_sustainability_create' %}" class="btn btn-primary btn-sm">Create First Initiative</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                    <div class="p-3 border-top d-flex justify-content-between align-items-center">
+                        <span class="small text-muted">Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                        <ul class="pagination pagination-sm mb-0">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&focus_area={{ focus_filter }}&city={{ city_filter }}&status={{ status_filter }}">&laquo; Previous</a></li>
+                            {% endif %}
+                            <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                            {% if page_obj.has_next %}
+                                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&focus_area={{ focus_filter }}&city={{ city_filter }}&status={{ status_filter }}">Next &raquo;</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

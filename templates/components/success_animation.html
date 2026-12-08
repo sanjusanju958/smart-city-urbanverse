@@ -1,0 +1,25 @@
+<!-- UrbanVerse - Reusable Animated Download Progress & Success Checkmark Component -->
+<div id="uv-success-animation-overlay" class="uv-anim-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="uvAnimLabel">
+    <div class="uv-anim-card" id="uvAnimCard">
+        <!-- Circular Progress Indicator -->
+        <div class="uv-anim-circle-wrap">
+            <svg class="uv-anim-svg" viewBox="0 0 140 140" width="130" height="130" aria-hidden="true">
+                <!-- Background Circular Track -->
+                <circle class="uv-circle-track" cx="70" cy="70" r="52"></circle>
+                <!-- Animated Green Progress Arc -->
+                <circle class="uv-circle-progress" id="uvCircleProgress" cx="70" cy="70" r="52"></circle>
+                <!-- Glowing Green Checkmark -->
+                <path class="uv-checkmark-path" id="uvCheckmarkPath" d="M46 70 L62 86 L94 54"></path>
+            </svg>
+            <!-- Center Progress Percentage Counter -->
+            <div class="uv-anim-percent" id="uvAnimPercent">0%</div>
+        </div>
+
+        <!-- Animated Status Label & Contextual Subtext -->
+        <div class="uv-anim-label-wrap">
+            <div class="uv-anim-status-label" id="uvAnimLabel">DOWNLOAD</div>
+            <div class="uv-anim-subtext" id="uvAnimSubtext"></div>
+        </div>
+    </div>
+</div>
+

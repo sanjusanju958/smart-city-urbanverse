@@ -1,0 +1,233 @@
+/* ==============================================================================
+   UrbanVerse Responsive Styles
+   Breakpoints: 1024px (Tablet/Laptop), 768px (Tablet), 576px & 390px (Mobile)
+   ============================================================================== */
+
+/* --------------------------------------------------------------------------
+   Tablet & Medium Desktops (<= 1024px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .hero-content {
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .hero-btn-group {
+    justify-content: center;
+  }
+
+  .hero-stage-wrapper {
+    height: auto;
+    max-width: 580px;
+    margin: 0 auto;
+  }
+
+  .stats-card {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 24px;
+  }
+
+  .stat-item:nth-child(3)::after {
+    display: none;
+  }
+
+  .workspaces-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .feature-col:nth-child(3) {
+    border-right: none;
+  }
+
+  .feature-col:nth-child(-n+3) {
+    border-bottom: 1px solid rgba(11, 42, 91, 0.07);
+  }
+
+  .cta-content-wrapper {
+    flex-direction: column;
+    text-align: center;
+    gap: 28px;
+  }
+
+  .cta-text-side {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .cta-divider {
+    display: none;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Tablets & Mobile Landscape (<= 768px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .site-navbar {
+    padding: 12px 0;
+  }
+
+  .nav-menu {
+    display: none; /* Replaced by mobile drawer */
+  }
+
+  .nav-actions .btn-pill-outline {
+    display: none; /* Moved into mobile drawer */
+  }
+
+  .nav-toggle-btn {
+    display: flex; /* Display hamburger */
+  }
+
+  .hero-section {
+    padding-top: 24px;
+    padding-bottom: 48px;
+  }
+
+  .hero-stage-wrapper {
+    height: auto;
+    max-width: 520px;
+  }
+
+  .stats-card {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 24px 16px;
+  }
+
+  .stat-item::after {
+    display: none !important;
+  }
+
+  .stat-item:nth-child(odd) {
+    border-right: 1px solid var(--border-light);
+  }
+
+  .stat-item:nth-child(-n+4) {
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 16px;
+  }
+
+  .workspaces-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .feature-col:nth-child(2) {
+    border-right: none;
+  }
+
+  .feature-col:nth-child(-n+4) {
+    border-bottom: 1px solid rgba(11, 42, 91, 0.07);
+  }
+
+  .cta-banner {
+    padding: 44px 24px;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Mobile Portrait (<= 480px, including 390px iPhone)
+   -------------------------------------------------------------------------- */
+@media (max-width: 480px) {
+  .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .brand-title {
+    font-size: 1.15rem;
+  }
+
+  .brand-tagline {
+    font-size: 0.62rem;
+  }
+
+  .hero-headline {
+    font-size: 2rem;
+  }
+
+  .hero-paragraph {
+    font-size: 0.98rem;
+  }
+
+  .hero-btn-group {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btn-primary-green, .btn-secondary-outline {
+    width: 100%;
+  }
+
+  .hero-stage-wrapper {
+    height: auto;
+    max-width: 100%;
+  }
+
+  .stats-card {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .stat-item {
+    border-right: none !important;
+    border-bottom: 1px solid var(--border-light) !important;
+    padding-bottom: 16px;
+  }
+
+  .stat-item:last-child {
+    border-bottom: none !important;
+    padding-bottom: 0;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .feature-col {
+    border-right: none !important;
+    border-bottom: 1px solid rgba(11, 42, 91, 0.07) !important;
+  }
+
+  .feature-col:last-child {
+    border-bottom: none !important;
+  }
+
+  .cta-heading {
+    font-size: 1.55rem;
+  }
+
+  .btn-cta-green {
+    width: 100%;
+  }
+}
+

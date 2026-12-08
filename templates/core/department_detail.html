@@ -1,0 +1,261 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}{{ department.name }} — Department Profile — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2">
+    <a href="{% url 'core:department_list' %}" class="btn btn-admin-secondary">
+        <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+        <span>All Departments</span>
+    </a>
+    <a href="{% url 'core:department_edit' department.pk %}" class="btn btn-admin-primary">
+        <i data-lucide="edit-3" style="width: 16px; height: 16px;"></i>
+        <span>Edit Department</span>
+    </a>
+    <form method="post" action="{% url 'core:department_toggle_status' department.pk %}" class="d-inline" onsubmit="return confirm('Toggle status for {{ department.name }}?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-admin-outline {% if department.is_active %}text-danger{% else %}text-success{% endif %}">
+            {% if department.is_active %}
+                <i data-lucide="ban" style="width: 16px; height: 16px;"></i>
+                <span>Deactivate</span>
+            {% else %}
+                <i data-lucide="check-circle" style="width: 16px; height: 16px;"></i>
+                <span>Activate</span>
+            {% endif %}
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Header Card -->
+    <div class="col-12">
+        <div class="admin-card">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="admin-kpi-icon kpi-bubble-lavender" style="width: 58px; height: 58px;">
+                            <i data-lucide="network" style="width: 28px; height: 28px;"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <h2 class="h4 fw-bold mb-0" style="color: var(--navy); font-family: 'Poppins', sans-serif;">{{ department.name }}</h2>
+                                <span class="badge-admin badge-admin-neutral font-monospace">{{ department.code }}</span>
+                                {% if department.is_active %}
+                                    <span class="badge-admin badge-admin-success">
+                                        <i data-lucide="check-circle-2" style="width: 12px; height: 12px;"></i>
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="badge-admin badge-admin-danger">
+                                        <i data-lucide="ban" style="width: 12px; height: 12px;"></i>
+                                        Deactivated
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <p class="text-muted small mb-0 d-flex align-items-center gap-2">
+                                {% if department.city %}
+                                    <span class="d-inline-flex align-items-center gap-1">
+                                        <i data-lucide="map-pin" style="width: 14px; height: 14px; color: var(--admin-sky-accent);"></i>
+                                        Jurisdiction: {{ department.city.name }} ({{ department.city.state }})
+                                    </span>
+                                {% else %}
+                                    <span class="d-inline-flex align-items-center gap-1">
+                                        <i data-lucide="globe" style="width: 14px; height: 14px;"></i>
+                                        Jurisdiction-Wide Division
+                                    </span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-muted small d-block mb-1">Department Head</span>
+                        <div class="d-flex align-items-center gap-2">
+                            {% if department.head %}
+                                <div class="admin-user-avatar" style="width: 32px; height: 32px; background: var(--admin-sky); color: var(--admin-sky-accent);">
+                                    {{ department.head.username|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <div class="fw-semibold small" style="color: var(--navy);">
+                                        {{ department.head.get_full_name|default:department.head.username }}
+                                    </div>
+                                    <span class="badge-admin badge-admin-info" style="font-size: 0.68rem;">Director</span>
+                                </div>
+                            {% else %}
+                                <span class="badge-admin badge-admin-neutral">No Head Assigned</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overview & Associated Projects -->
+    <div class="col-12 col-lg-8">
+        <!-- Mandate & Responsibilities -->
+        <div class="admin-card mb-4">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="info" style="width: 18px; height: 18px; color: var(--admin-sky-accent);"></i>
+                    <span>Mandate & Responsibilities</span>
+                </h3>
+            </div>
+            <div class="card-body p-4">
+                <p class="mb-0" style="color: var(--gray-medium); line-height: 1.6;">
+                    {{ department.description|default:"No explicit mandate or scope description recorded for this department."|linebreaksbr }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Associated Projects Table -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="folder" style="width: 18px; height: 18px; color: var(--admin-mint-accent);"></i>
+                    <span>Department Projects</span>
+                </h3>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge-admin badge-admin-mint font-monospace">
+                        {{ department.projects_count }} Projects
+                    </span>
+                    <a href="{% url 'planning:admin_project_create' %}" class="btn btn-admin-primary btn-admin-sm">
+                        <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+                        <span>New Project</span>
+                    </a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Project Title</th>
+                                <th>City</th>
+                                <th>Status</th>
+                                <th>Budget</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for proj in projects %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold">
+                                            <a href="{% url 'planning:admin_project_detail' proj.pk %}" class="text-decoration-none" style="color: var(--navy);">
+                                                {{ proj.title }}
+                                            </a>
+                                        </div>
+                                        <span class="badge-admin badge-admin-neutral font-monospace" style="font-size: 0.72rem;">{{ proj.code }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="d-inline-flex align-items-center gap-1 small text-muted">
+                                            <i data-lucide="map-pin" style="width: 13px; height: 13px;"></i>
+                                            {{ proj.city.name }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if proj.status == 'APPROVED' %}
+                                            <span class="badge-admin badge-admin-success">Approved</span>
+                                        {% elif proj.status == 'PENDING_REVIEW' %}
+                                            <span class="badge-admin badge-admin-warning">Pending</span>
+                                        {% elif proj.status == 'IN_PROGRESS' %}
+                                            <span class="badge-admin badge-admin-info">In Progress</span>
+                                        {% elif proj.status == 'COMPLETED' %}
+                                            <span class="badge-admin badge-admin-purple">Completed</span>
+                                        {% else %}
+                                            <span class="badge-admin badge-admin-neutral">{{ proj.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="fw-semibold" style="color: var(--navy);">₹{{ proj.budget|floatformat:2 }}</td>
+                                    <td class="text-end pe-4">
+                                        <a href="{% url 'planning:admin_project_detail' proj.pk %}" class="btn btn-admin-secondary btn-admin-sm">
+                                            <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                                            <span>View</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted small">
+                                        <i data-lucide="folder-x" style="width: 24px; height: 24px; color: #94A3B8; display: block; margin: 0 auto 6px;"></i>
+                                        No projects currently assigned to this department.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assigned Personnel / Members Roster -->
+    <div class="col-12 col-lg-4">
+        <!-- Assign Member Form Card -->
+        <div class="admin-card mb-4">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="user-plus" style="width: 18px; height: 18px; color: var(--admin-purple-accent);"></i>
+                    <span>Assign Personnel</span>
+                </h3>
+            </div>
+            <div class="card-body p-3">
+                <form method="post" action="{% url 'core:department_assign_member' department.pk %}" class="d-flex flex-column gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add">
+                    <div>{{ assign_form.user }}</div>
+                    <button type="submit" class="btn btn-admin-primary btn-admin-sm w-100 justify-content-center">
+                        <i data-lucide="plus" style="width: 15px; height: 15px;"></i>
+                        <span>Assign to Department</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Current Members List -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="users" style="width: 18px; height: 18px; color: var(--admin-sky-accent);"></i>
+                    <span>Personnel ({{ department.members_count }})</span>
+                </h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush border-0">
+                    {% for member in members %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center p-3 border-bottom border-light">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="admin-user-avatar" style="width: 30px; height: 30px; font-size: 0.75rem; background: var(--admin-sky); color: var(--admin-sky-accent);">
+                                    {{ member.username|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <div class="fw-semibold small" style="color: var(--navy);">
+                                        {{ member.get_full_name|default:member.username }}
+                                    </div>
+                                    <span class="badge-admin badge-admin-neutral" style="font-size: 0.68rem;">{{ member.get_role_display }}</span>
+                                </div>
+                            </div>
+                            <form method="post" action="{% url 'core:department_assign_member' department.pk %}" class="d-inline" onsubmit="return confirm('Remove {{ member.username }} from {{ department.name }}?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="remove">
+                                <input type="hidden" name="user" value="{{ member.id }}">
+                                <button type="submit" class="btn btn-admin-icon btn-admin-outline text-danger" title="Remove Member">
+                                    <i data-lucide="user-minus" style="width: 14px; height: 14px;"></i>
+                                </button>
+                            </form>
+                        </div>
+                    {% empty %}
+                        <div class="text-center text-muted p-4 small">
+                            <i data-lucide="user-x" style="width: 24px; height: 24px; color: #94A3B8; display: block; margin: 0 auto 6px;"></i>
+                            No personnel currently assigned to this department.
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}{{ initiative.title }} — Sustainability Initiative — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2">
+    <a href="{% url 'planning:planner_sustainability' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>All Initiatives
+    </a>
+    {% if can_edit %}
+    <a href="{% url 'planning:planner_sustainability_edit' initiative.pk %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-pencil-square me-1"></i>Edit Initiative
+    </a>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Header Card -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="p-3 bg-success-subtle text-success rounded-3 fs-2">
+                            <i class="bi bi-tree"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <h2 class="h4 fw-bold mb-0 text-dark">{{ initiative.title }}</h2>
+                                <span class="badge bg-light text-dark border">{{ initiative.get_focus_area_display }}</span>
+                                <span class="badge bg-success-subtle text-success border">{{ initiative.get_status_display }}</span>
+                            </div>
+                            <p class="text-muted small mb-0">
+                                <i class="bi bi-geo-alt me-1"></i>{{ initiative.city.name }}, {{ initiative.city.state }}
+                                {% if initiative.project %}
+                                    | Associated Project: <a href="{% url 'planning:planner_project_detail' initiative.project.pk %}" class="text-decoration-none text-primary">{{ initiative.project.title }}</a>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <span class="text-muted small">Ecological Area</span>
+                        <div class="h5 fw-bold text-success mb-0">{{ initiative.get_focus_area_display }}</div>
+                        <span class="badge bg-light text-muted border small">Lead: {{ initiative.created_by.get_full_name|default:initiative.created_by.username }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Description & Targets -->
+    <div class="col-12 col-lg-8">
+        <!-- Overview & Description -->
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-file-text text-success me-2"></i>Initiative Overview & Scope
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-secondary mb-0">{{ initiative.description|linebreaksbr }}</p>
+            </div>
+        </div>
+
+        <!-- Measurable Targets -->
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-bullseye text-primary me-2"></i>Measurable Ecological Targets
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-secondary mb-0">{{ initiative.targets|linebreaksbr }}</p>
+            </div>
+        </div>
+
+        <!-- Expected Environmental Benefit -->
+        {% if initiative.expected_benefits %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                        <i class="bi bi-flower1 text-success me-2"></i>Anticipated Environmental Benefit & Impact
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-secondary mb-0">{{ initiative.expected_benefits|linebreaksbr }}</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Sidebar Metadata -->
+    <div class="col-12 col-lg-4">
+        {% if next_statuses %}
+        <div class="card border-0 shadow-sm mb-3" id="status-panel">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-arrow-repeat text-success me-2"></i>Lifecycle Actions
+                </h5>
+            </div>
+            <div class="card-body p-3">
+                <form method="post" action="{% url 'planning:sustainability_status_update' initiative.pk %}" class="d-flex flex-wrap gap-2">
+                    {% csrf_token %}
+                    {% for value, label in next_statuses %}
+                        <button type="submit" name="status" value="{{ value }}" class="btn btn-sm btn-outline-success">{{ label }}</button>
+                    {% endfor %}
+                </form>
+                <div class="form-text small mt-2">Only Active and Achieved initiatives appear on the public portal.</div>
+            </div>
+        </div>
+        {% endif %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-info-circle text-success me-2"></i>Initiative Metadata
+                </h5>
+            </div>
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Target City:</span>
+                    <span class="fw-semibold text-dark">{{ initiative.city.name }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Focus Area:</span>
+                    <span class="fw-semibold text-dark">{{ initiative.get_focus_area_display }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Status:</span>
+                    <span class="fw-semibold text-dark">{{ initiative.get_status_display }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Initiated By:</span>
+                    <span class="fw-semibold text-dark">{{ initiative.created_by.get_full_name|default:initiative.created_by.username }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom small">
+                    <span class="text-muted">Created On:</span>
+                    <span class="fw-semibold text-dark">{{ initiative.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 small">
+                    <span class="text-muted">Last Updated:</span>
+                    <span class="fw-semibold text-dark">{{ initiative.updated_at|date:"M d, Y H:i" }}</span>
+                </div>
+            </div>
+        </div>
+
+        {% if initiative.project %}
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                        <i class="bi bi-diagram-3 text-primary me-2"></i>Parent Project
+                    </h5>
+                </div>
+                <div class="card-body p-3">
+                    <h6 class="fw-bold mb-1">{{ initiative.project.title }}</h6>
+                    <p class="text-muted small mb-2">{{ initiative.project.code }} &bull; {{ initiative.project.get_status_display }}</p>
+                    <a href="{% url 'planning:planner_project_detail' initiative.project.pk %}" class="btn btn-outline-primary btn-sm w-100">
+                        View Project Workspace
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

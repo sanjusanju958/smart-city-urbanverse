@@ -1,0 +1,135 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Data Validation & Hygiene — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2">
+    <a href="{% url 'datahub:dataset_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-database me-1"></i>Datasets
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Header Banner -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="p-3 bg-success-subtle text-success rounded-3 fs-3">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div>
+                            <h2 class="h5 fw-bold text-dark mb-1">Data Validation & Hygiene Audits</h2>
+                            <p class="text-muted small mb-0">
+                                Automated data quality verification, schema compliance checks, duplicate row identification, and coordinate range audits.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Table -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title h6 fw-bold mb-0 text-dark">
+                    <i class="bi bi-check2-circle text-primary me-2"></i>Validation Reports Catalog ({{ total_count }})
+                </h5>
+                <span class="badge bg-light text-muted border small">Quality Audits</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr class="small text-muted">
+                                <th>Dataset Audited</th>
+                                <th class="text-center">Quality Score</th>
+                                <th class="text-center">Valid Records</th>
+                                <th class="text-center">Missing Cells</th>
+                                <th class="text-center">Duplicate Rows</th>
+                                <th>Validated By</th>
+                                <th>Timestamp</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in reports %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'datahub:validation_detail' r.pk %}" class="fw-semibold text-dark text-decoration-none">
+                                        {{ r.dataset.title }}
+                                    </a>
+                                    <div class="small text-muted">
+                                        <span class="badge bg-light text-dark border">{{ r.dataset.get_category_display }}</span>
+                                        {{ r.dataset.row_count }} total rows
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-{% if r.quality_score >= 85 %}success{% elif r.quality_score >= 60 %}warning{% else %}danger{% endif %}-subtle text-dark border px-2 py-1">
+                                        {{ r.quality_score }}%
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="fw-semibold text-success">{{ r.valid_records }}</span>
+                                    <span class="small text-muted">/ {{ r.total_records }}</span>
+                                </td>
+                                <td class="text-center">
+                                    {% if r.missing_values_count > 0 %}
+                                        <span class="text-danger fw-semibold">{{ r.missing_values_count }}</span>
+                                    {% else %}
+                                        <span class="text-success">0</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if r.duplicate_rows_count > 0 %}
+                                        <span class="text-warning fw-semibold">{{ r.duplicate_rows_count }}</span>
+                                    {% else %}
+                                        <span class="text-success">0</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-secondary">{{ r.validated_by.username }}</td>
+                                <td class="small text-muted">{{ r.created_at|date:"M d, Y H:i" }}</td>
+                                <td class="text-end">
+                                    <a href="{% url 'datahub:validation_detail' r.pk %}" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-file-earmark-text me-1"></i>View Report
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center py-5 text-muted">
+                                    <i class="bi bi-patch-question fs-1 opacity-50 d-block mb-2"></i>
+                                    <h6 class="fw-bold mb-1">No Validation Reports Generated Yet</h6>
+                                    <p class="small mb-0">Navigate to any dataset detail page and run quality validation.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% if page_obj.has_other_pages %}
+            <div class="card-footer bg-white py-3 border-top d-flex justify-content-center">
+                <nav>
+                    <ul class="pagination pagination-sm mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+                        {% endif %}
+                        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                        {% if page_obj.has_next %}
+                            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,55 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Edit Milestone — UrbanVerse{% endblock %}
+
+{% block header_actions %}
+<a href="{% if is_admin_view %}{% url 'planning:admin_project_detail' project.pk %}{% else %}{% url 'planning:planner_project_detail' project.pk %}{% endif %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Project
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="card-title h6 fw-bold mb-0">Edit Milestone &mdash; {{ project.title }}</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="{{ form.title.id_for_label }}">Title *</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="{{ form.description.id_for_label }}">Description</label>
+                        {{ form.description }}
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold" for="{{ form.target_date.id_for_label }}">Target Date</label>
+                            {{ form.target_date }}
+                            {% if form.target_date.errors %}<div class="text-danger small mt-1">{{ form.target_date.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold" for="{{ form.order.id_for_label }}">Order</label>
+                            {{ form.order }}
+                            {% if form.order.errors %}<div class="text-danger small mt-1">{{ form.order.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="form-check mb-4">
+                        {{ form.is_completed }}
+                        <label class="form-check-label small" for="{{ form.is_completed.id_for_label }}">Completed</label>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a href="{% if is_admin_view %}{% url 'planning:admin_project_detail' project.pk %}{% else %}{% url 'planning:planner_project_detail' project.pk %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">Save Milestone</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+<!-- Profile Menu Component (Common Topbar - Landing Page Theme) -->
+<div class="dropdown">
+    <button class="btn btn-outline-secondary btn-sm dropdown-toggle d-flex align-items-center gap-2 border-0 bg-transparent px-2" type="button" id="topbarUserMenu" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="admin-user-avatar" style="width: 32px; height: 32px; font-size: 0.8rem; background: var(--admin-sky); color: var(--admin-sky-accent);">
+            {{ user.username|make_list|first|upper }}
+        </div>
+        <div class="text-start d-none d-md-block line-height-tight">
+            <div class="fw-semibold small" style="color: var(--navy);">{{ user.get_full_name|default:user.username }}</div>
+            <div class="text-muted text-uppercase font-monospace" style="font-size: 0.65rem;">{{ user.get_role_display }}</div>
+        </div>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 py-2 mt-2" aria-labelledby="topbarUserMenu" style="min-width: 210px; box-shadow: var(--shadow-md);">
+        <li class="px-3 py-2 border-bottom border-light mb-1">
+            <div class="fw-bold small" style="color: var(--navy);">{{ user.username }}</div>
+            <div class="text-muted small text-truncate" style="font-size: 0.75rem;">{{ user.email|default:"No email set" }}</div>
+            <span class="badge-admin badge-admin-purple font-monospace mt-1" style="font-size: 0.68rem;">
+                👑 {{ user.get_role_display }}
+            </span>
+        </li>
+        <li>
+            <a class="dropdown-item d-flex align-items-center gap-2 py-2 small" href="{% url 'accounts:profile' %}">
+                <i data-lucide="user" style="width: 15px; height: 15px; color: var(--admin-sky-accent);"></i>
+                <span>Profile</span>
+            </a>
+        </li>
+        <li><hr class="dropdown-divider my-1 border-light"></li>
+        <li>
+            <form method="post" action="{% url 'accounts:logout' %}" class="w-100 m-0">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2 py-2 w-100 border-0 bg-transparent small">
+                    <i data-lucide="log-out" style="width: 15px; height: 15px;"></i>
+                    <span>Sign Out</span>
+                </button>
+            </form>
+        </li>
+    </ul>
+</div>

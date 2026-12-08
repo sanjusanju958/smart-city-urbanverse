@@ -1,0 +1,1128 @@
+/* ==============================================================================
+   UrbanVerse - Smart City Administration Console Unified Design System
+   Exact match to the UrbanVerse Landing Page Theme:
+   - Palette: Navy (#0B2A5B), Green (#16A34A), Lime (#84E03A), Teal (#14E0B4)
+   - Pastels: Lavender (#EFE9FF), Sky (#E3F0FF), Mint (#E3F7EA), Peach (#FFF0E0)
+   - Typography: Poppins (Headings, 700/800), Inter (Body, 400/500/600)
+   - Cards: Clean white surface, subtle borders, soft shadows, rounded-16px
+   - Interactive: Pill buttons with glow, Lucide icons, smooth transitions
+   ============================================================================== */
+
+:root {
+  /* Brand Primary & Accents */
+  --admin-navy: #0B2A5B;
+  --admin-navy-dark: #071A38;
+  --admin-navy-light: #123B7A;
+  --admin-green: #16A34A;
+  --admin-green-dark: #15803D;
+  --admin-green-light: #22C55E;
+  --admin-lime: #84E03A;
+  --admin-teal: #14E0B4;
+
+  /* Landing Page Pastel Workspaces & Metric Bubbles */
+  --admin-lavender: #EFE9FF;
+  --admin-lavender-accent: #7C3AED;
+  --admin-purple: #EFE9FF;
+  --admin-purple-accent: #7C3AED;
+  --admin-sky: #E3F0FF;
+  --admin-sky-accent: #0284C7;
+  --admin-mint: #E3F7EA;
+  --admin-mint-accent: #059669;
+  --admin-peach: #FFF0E0;
+  --admin-peach-accent: #EA580C;
+
+  /* Semantic UI Surfaces & Borders */
+  --admin-bg-primary: #FAFCFE;
+  --admin-bg-surface: #FFFFFF;
+  --admin-bg-subtle: #F1F5F9;
+  --admin-border-light: rgba(11, 42, 91, 0.08);
+  --admin-border-focus: rgba(22, 163, 74, 0.35);
+
+  /* Typography Colors */
+  --admin-text-main: #0B2A5B;
+  --admin-text-body: #475569;
+  --admin-text-muted: #64748B;
+  --admin-text-light: #94A3B8;
+
+  /* Font Families */
+  --admin-font-heading: 'Poppins', system-ui, -apple-system, sans-serif;
+  --admin-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Unified Border Radii */
+  --admin-radius-sm: 8px;
+  --admin-radius-md: 12px;
+  --admin-radius-lg: 16px;
+  --admin-radius-xl: 24px;
+  --admin-radius-pill: 9999px;
+
+  /* Elevation Shadows */
+  --admin-shadow-sm: 0 2px 8px rgba(11, 42, 91, 0.04);
+  --admin-shadow-md: 0 8px 24px rgba(11, 42, 91, 0.06);
+  --admin-shadow-lg: 0 16px 40px rgba(11, 42, 91, 0.09);
+  --admin-shadow-green: 0 6px 20px rgba(22, 163, 74, 0.28);
+}
+
+/* --------------------------------------------------------------------------
+   Global Layout, Reset & Overflow Defense
+   -------------------------------------------------------------------------- */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--admin-font-body);
+  background-color: var(--admin-bg-primary) !important;
+  color: var(--admin-text-body) !important;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.card-title,
+.admin-heading {
+  font-family: var(--admin-font-heading);
+  color: var(--admin-text-main);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Dark Banners, Dark Cards & Inverted Typography Overrides */
+.admin-hero-banner h1,
+.admin-hero-banner h2,
+.admin-hero-banner h3,
+.admin-hero-banner h4,
+.admin-hero-banner h5,
+.admin-hero-banner h6,
+.admin-hero-title,
+.text-white,
+.text-white h1,
+.text-white h2,
+.text-white h3,
+.text-white h4,
+.text-white h5,
+.text-white h6,
+.card.text-white h1,
+.card.text-white h2,
+.card.text-white h3,
+.card.text-white h4,
+.card.text-white h5,
+.card.text-white h6 {
+  color: #FFFFFF !important;
+}
+
+.admin-hero-banner p,
+.admin-hero-subtitle,
+.admin-hero-banner .text-white-50 {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+/* Prevent Bootstrap .bg-gradient from wiping out dark card gradients */
+.card.bg-gradient,
+.bg-gradient {
+  background-image: none !important;
+}
+
+#wrapper {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: var(--admin-bg-primary);
+  position: relative;
+}
+
+#page-content-wrapper {
+  flex-grow: 1;
+  margin-left: 275px;
+  width: calc(100% - 275px);
+  min-width: 0;
+  max-width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: radial-gradient(120% 70% at 50% 0%, rgba(20, 224, 180, 0.04) 0%, #FAFCFE 80%);
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.25s cubic-bezier(0.16, 1, 0.3, 1), width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Smart City Administration Sidebar (Permanently Sticky & Fixed)
+   -------------------------------------------------------------------------- */
+#sidebar-wrapper,
+.admin-sidebar {
+  width: 275px;
+  min-width: 275px;
+  max-width: 275px;
+  background-color: var(--admin-bg-surface) !important;
+  border-right: 1px solid var(--admin-border-light);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  height: 100vh;
+  z-index: 1030;
+  box-shadow: 2px 0 16px rgba(11, 42, 91, 0.03);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+/* Desktop Sidebar Collapse Toggle */
+@media (min-width: 993px) {
+  #wrapper.toggled #sidebar-wrapper {
+    transform: translateX(-275px);
+  }
+  #wrapper.toggled #page-content-wrapper {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+}
+
+/* Sidebar Brand Header - Aligned precisely with Topbar height (68px) */
+.admin-sidebar-brand {
+  height: 68px;
+  min-height: 68px;
+  max-height: 68px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--admin-border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.admin-sidebar-logo-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.admin-sidebar-logo-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: var(--admin-radius-sm);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 6px rgba(11, 42, 91, 0.08);
+  flex-shrink: 0;
+}
+
+.admin-sidebar-title {
+  font-family: var(--admin-font-heading);
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--admin-navy);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.admin-role-pill-badge {
+  background: var(--admin-lavender);
+  color: var(--admin-lavender-accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: var(--admin-radius-pill);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* Sidebar Navigation Items */
+.admin-sidebar-nav {
+  padding: 16px 12px;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-sidebar-section-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--admin-text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 10px 12px 6px 12px;
+}
+
+.admin-sidebar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--admin-radius-md);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--admin-text-body);
+  text-decoration: none;
+  transition: all 0.18s ease;
+  position: relative;
+}
+
+.admin-sidebar-btn:hover {
+  background-color: var(--admin-bg-subtle);
+  color: var(--admin-navy);
+  transform: translateX(2px);
+}
+
+.admin-sidebar-btn.active {
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.10) 0%, rgba(20, 224, 180, 0.10) 100%);
+  color: var(--admin-navy) !important;
+  font-weight: 700;
+  border-left: 3.5px solid var(--admin-green);
+  box-shadow: 0 2px 10px rgba(22, 163, 74, 0.08);
+}
+
+.admin-sidebar-btn.active .admin-sidebar-icon {
+  color: var(--admin-green) !important;
+}
+
+.admin-sidebar-btn-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-sidebar-icon {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  color: #64748B;
+  transition: color 0.18s ease;
+}
+
+.admin-sidebar-btn:hover .admin-sidebar-icon {
+  color: var(--admin-navy);
+}
+
+/* Sidebar Footer / Bottom Actions */
+.admin-sidebar-footer {
+  padding: 12px 14px;
+  border-top: 1px solid var(--admin-border-light);
+  background: #FFFFFF;
+  margin-top: auto;
+}
+
+.admin-sidebar-logout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: var(--admin-radius-sm);
+  background: rgba(225, 29, 72, 0.05);
+  border: 1px solid rgba(225, 29, 72, 0.16);
+  color: #E11D48;
+  font-family: var(--admin-font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.admin-sidebar-logout-btn:hover {
+  background: #E11D48;
+  border-color: #E11D48;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.22);
+  transform: translateY(-1px);
+}
+
+.admin-sidebar-logout-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.admin-sidebar-logout-btn:hover .admin-sidebar-logout-icon {
+  transform: translateX(2px);
+}
+
+.admin-status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--admin-green);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+  animation: adminStatusPulse 2s infinite ease-in-out;
+}
+
+@keyframes adminStatusPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.15); opacity: 0.7; }
+}
+
+/* --------------------------------------------------------------------------
+   Topbar Navigation Component - Aligned precisely with Sidebar Header (68px)
+   -------------------------------------------------------------------------- */
+.admin-topbar {
+  height: 68px;
+  min-height: 68px;
+  max-height: 68px;
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--admin-border-light) !important;
+  padding: 0 28px !important;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  box-shadow: 0 2px 10px rgba(11, 42, 91, 0.02) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.admin-topbar-pill-badge {
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.1) 0%, rgba(20, 224, 180, 0.12) 100%);
+  color: var(--admin-green-dark);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: var(--admin-radius-pill);
+  border: 1px solid rgba(22, 163, 74, 0.2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.03em;
+}
+
+.admin-topbar-action-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--admin-radius-pill);
+  background: var(--admin-bg-subtle);
+  border: 1px solid var(--admin-border-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--admin-text-body);
+  transition: all 0.2s ease;
+  text-decoration: none;
+  position: relative;
+  cursor: pointer;
+}
+
+.admin-topbar-action-btn:hover {
+  background: #FFFFFF;
+  color: var(--admin-green);
+  border-color: rgba(22, 163, 74, 0.3);
+  box-shadow: 0 4px 12px rgba(11, 42, 91, 0.06);
+  transform: translateY(-1px);
+}
+
+.admin-unread-indicator {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 17px;
+  height: 17px;
+  background-color: var(--admin-green);
+  color: white;
+  border-radius: 50%;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid white;
+}
+
+.admin-user-profile-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 5px 6px;
+  background: #FFFFFF;
+  border: 1px solid var(--admin-border-light);
+  border-radius: var(--admin-radius-pill);
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.admin-user-profile-chip:hover {
+  border-color: rgba(22, 163, 74, 0.3);
+  box-shadow: 0 4px 12px rgba(11, 42, 91, 0.05);
+}
+
+.admin-user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--admin-green), var(--admin-lime));
+  color: white;
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Admin Console Hero Banner
+   -------------------------------------------------------------------------- */
+.admin-hero-banner {
+  background: linear-gradient(135deg, #0B2A5B 0%, #071A38 100%) !important;
+  border-radius: var(--admin-radius-lg);
+  padding: 28px 32px;
+  color: #FFFFFF !important;
+  box-shadow: var(--admin-shadow-md);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.admin-hero-banner::after {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, rgba(20, 224, 180, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.admin-hero-title {
+  font-family: var(--admin-font-heading);
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #FFFFFF !important;
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+}
+
+.admin-hero-subtitle {
+  color: rgba(255, 255, 255, 0.82) !important;
+  font-size: 0.9rem;
+  margin-bottom: 0;
+  max-width: 650px;
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   Landing Page Pastel KPI Cards
+   -------------------------------------------------------------------------- */
+.admin-kpi-card {
+  background: #FFFFFF !important;
+  border: 1px solid var(--admin-border-light) !important;
+  border-radius: var(--admin-radius-lg) !important;
+  box-shadow: var(--admin-shadow-sm) !important;
+  padding: 20px !important;
+  height: 100%;
+  min-height: 165px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.admin-kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--admin-shadow-md) !important;
+  border-color: rgba(11, 42, 91, 0.14) !important;
+}
+
+.admin-kpi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.admin-kpi-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--admin-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+}
+
+.admin-kpi-bubble,
+.admin-kpi-icon {
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  border-radius: var(--admin-radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.15rem;
+  transition: transform 0.2s ease;
+}
+
+.admin-kpi-card:hover .admin-kpi-bubble,
+.admin-kpi-card:hover .admin-kpi-icon {
+  transform: scale(1.08);
+}
+
+.kpi-bubble-lavender { background: var(--admin-lavender); color: var(--admin-lavender-accent); }
+.kpi-bubble-purple   { background: var(--admin-purple); color: var(--admin-purple-accent); }
+.kpi-bubble-sky      { background: var(--admin-sky); color: var(--admin-sky-accent); }
+.kpi-bubble-mint     { background: var(--admin-mint); color: var(--admin-mint-accent); }
+.kpi-bubble-peach    { background: var(--admin-peach); color: var(--admin-peach-accent); }
+.kpi-bubble-emerald  { background: #DCFCE7; color: var(--admin-green); }
+
+.admin-kpi-number,
+.admin-kpi-value {
+  font-family: var(--admin-font-heading);
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--admin-navy);
+  line-height: 1.15;
+  margin-bottom: 4px;
+  letter-spacing: -0.02em;
+}
+
+.admin-kpi-subtext {
+  font-size: 0.78rem;
+  color: var(--admin-text-light);
+  line-height: 1.35;
+}
+
+.admin-kpi-footer {
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--admin-border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-kpi-link {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--admin-green);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: gap 0.18s ease, color 0.18s ease;
+}
+
+.admin-kpi-link:hover {
+  color: var(--admin-green-dark);
+  gap: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   White Surface Cards, Tables, and Data Containers
+   -------------------------------------------------------------------------- */
+.admin-card {
+  background: #FFFFFF !important;
+  border: 1px solid var(--admin-border-light) !important;
+  border-radius: var(--admin-radius-lg) !important;
+  box-shadow: var(--admin-shadow-sm) !important;
+  overflow: hidden;
+  margin-bottom: 24px;
+  transition: box-shadow 0.2s ease;
+}
+
+.admin-card:hover {
+  box-shadow: var(--admin-shadow-md) !important;
+}
+
+.admin-card-header {
+  padding: 16px 22px;
+  min-height: 58px;
+  background: #FFFFFF !important;
+  border-bottom: 1px solid var(--admin-border-light) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.admin-card-title {
+  font-family: var(--admin-font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--admin-navy) !important;
+  margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-card-body {
+  padding: 22px;
+}
+
+/* Chart Canvas Wrapper & Container (Guarantees responsive sizing and zero clipping) */
+.admin-chart-container,
+.admin-chart-wrapper {
+  position: relative;
+  width: 100%;
+  height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-chart-container canvas,
+.admin-chart-wrapper canvas {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 260px;
+}
+
+/* Modern Data Table */
+.admin-table {
+  width: 100%;
+  margin-bottom: 0 !important;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-table thead th {
+  background: #F8FAFC !important;
+  color: var(--admin-text-muted) !important;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 14px 20px !important;
+  border-bottom: 1px solid var(--admin-border-light) !important;
+  border-top: none !important;
+  white-space: nowrap;
+}
+
+.admin-table tbody td {
+  padding: 14px 20px !important;
+  vertical-align: middle;
+  border-bottom: 1px solid rgba(11, 42, 91, 0.05) !important;
+  font-size: 0.88rem;
+  color: var(--admin-text-body);
+}
+
+.admin-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.admin-table tbody tr:hover {
+  background-color: #F8FAFC !important;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons & Interactive Elements (Signature Landing Page Green/Navy)
+   -------------------------------------------------------------------------- */
+.btn-admin,
+.btn-admin-primary,
+.btn-admin-secondary,
+.btn-admin-outline,
+.btn-admin-navy,
+.btn-admin-danger,
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--admin-font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 18px !important;
+  border-radius: var(--admin-radius-pill) !important;
+  text-decoration: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-sizing: border-box;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn-admin-primary,
+.btn-primary {
+  background-color: var(--admin-green) !important;
+  border: 1px solid var(--admin-green) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.25) !important;
+}
+
+.btn-admin-primary:hover,
+.btn-primary:hover {
+  background-color: var(--admin-green-dark) !important;
+  border-color: var(--admin-green-dark) !important;
+  box-shadow: 0 6px 20px rgba(22, 163, 74, 0.35) !important;
+  transform: translateY(-1px);
+  color: #FFFFFF !important;
+}
+
+.btn-admin-outline,
+.btn-outline-primary {
+  background: transparent !important;
+  border: 1.5px solid var(--admin-green) !important;
+  color: var(--admin-green) !important;
+  box-shadow: none !important;
+}
+
+.btn-admin-outline:hover,
+.btn-outline-primary:hover {
+  background: rgba(22, 163, 74, 0.08) !important;
+  color: var(--admin-green-dark) !important;
+  border-color: var(--admin-green-dark) !important;
+  transform: translateY(-1px);
+}
+
+.btn-admin-secondary,
+.btn-outline-secondary {
+  background: #FFFFFF !important;
+  border: 1.5px solid var(--admin-border-light) !important;
+  color: var(--admin-navy) !important;
+  box-shadow: none !important;
+}
+
+.btn-admin-secondary:hover,
+.btn-outline-secondary:hover {
+  background: var(--admin-bg-subtle) !important;
+  border-color: rgba(11, 42, 91, 0.2) !important;
+  color: var(--admin-navy-dark) !important;
+  transform: translateY(-1px);
+}
+
+.btn-admin-navy {
+  background-color: var(--admin-navy) !important;
+  border: 1px solid var(--admin-navy) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(11, 42, 91, 0.18) !important;
+}
+
+.btn-admin-navy:hover {
+  background-color: var(--admin-navy-dark) !important;
+  border-color: var(--admin-navy-dark) !important;
+  transform: translateY(-1px);
+  color: #FFFFFF !important;
+}
+
+.btn-admin-danger {
+  background-color: #EF4444 !important;
+  border: 1px solid #EF4444 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.25) !important;
+}
+
+.btn-admin-danger:hover {
+  background-color: #DC2626 !important;
+  border-color: #DC2626 !important;
+  transform: translateY(-1px);
+  color: #FFFFFF !important;
+}
+
+/* Small Buttons (used in headers, filter bars and table actions) */
+.btn-admin-sm,
+.btn-sm.btn-admin-primary,
+.btn-sm.btn-admin-secondary,
+.btn-sm.btn-admin-outline,
+.btn-sm.btn-admin-navy {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 14px !important;
+  font-size: 0.78rem !important;
+  gap: 6px;
+}
+
+/* Icon-Only Buttons (for table action items) */
+.btn-admin-icon,
+.btn-admin-sm.btn-icon-only {
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  border-radius: var(--admin-radius-pill) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Standardized Pill Badges
+   -------------------------------------------------------------------------- */
+.badge-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-family: var(--admin-font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  border-radius: var(--admin-radius-pill);
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.badge-admin-success { background-color: #DCFCE7; color: #15803D; border-color: rgba(22, 163, 74, 0.2); }
+.badge-admin-warning { background-color: #FEF3C7; color: #B45309; border-color: rgba(245, 158, 11, 0.2); }
+.badge-admin-info    { background-color: #E0F2FE; color: #0369A1; border-color: rgba(2, 132, 199, 0.2); }
+.badge-admin-danger  { background-color: #FEE2E2; color: #B91C1C; border-color: rgba(239, 68, 68, 0.2); }
+.badge-admin-purple  { background-color: var(--admin-lavender); color: var(--admin-lavender-accent); border-color: rgba(124, 58, 237, 0.2); }
+.badge-admin-mint    { background-color: var(--admin-mint); color: var(--admin-mint-accent); border-color: rgba(5, 150, 105, 0.2); }
+.badge-admin-peach   { background-color: var(--admin-peach); color: var(--admin-peach-accent); border-color: rgba(234, 88, 12, 0.2); }
+.badge-admin-neutral { background-color: var(--admin-bg-subtle); color: var(--admin-text-body); border-color: var(--admin-border-light); }
+.badge-admin-primary { background-color: #DCFCE7; color: #15803D; border-color: rgba(22, 163, 74, 0.2); }
+
+/* Override standard Bootstrap badges to adhere to landing page tokens */
+.badge.bg-primary { background-color: var(--admin-green) !important; color: white !important; }
+.badge.bg-success { background-color: #DCFCE7 !important; color: #15803D !important; }
+.badge.bg-warning { background-color: #FEF3C7 !important; color: #B45309 !important; }
+.badge.bg-info    { background-color: #E0F2FE !important; color: #0369A1 !important; }
+.badge.bg-danger  { background-color: #FEE2E2 !important; color: #B91C1C !important; }
+.badge.bg-secondary { background-color: #F1F5F9 !important; color: #475569 !important; }
+.badge.bg-dark    { background-color: #0B2A5B !important; color: white !important; }
+
+/* --------------------------------------------------------------------------
+   Filter & Form Controls with Connected Border Alignment
+   -------------------------------------------------------------------------- */
+.form-control,
+.form-select {
+  border-radius: var(--admin-radius-md) !important;
+  border: 1.5px solid rgba(11, 42, 91, 0.12) !important;
+  padding: 8px 14px !important;
+  font-size: 0.88rem !important;
+  color: var(--admin-navy) !important;
+  background-color: #FFFFFF !important;
+  transition: all 0.2s ease !important;
+  min-height: 38px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--admin-green) !important;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16) !important;
+  outline: none !important;
+}
+
+/* Fix Input Group Connected Borders to Eliminate Gaps/Creases */
+.input-group > .input-group-text:first-child {
+  border-top-left-radius: var(--admin-radius-md) !important;
+  border-bottom-left-radius: var(--admin-radius-md) !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  border: 1.5px solid rgba(11, 42, 91, 0.12) !important;
+  border-right: none !important;
+  background-color: #F8FAFC !important;
+  color: var(--admin-text-muted) !important;
+}
+
+.input-group > .form-control:not(:first-child) {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-top-right-radius: var(--admin-radius-md) !important;
+  border-bottom-right-radius: var(--admin-radius-md) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Pill Subnav Tabs (Project Management, etc.)
+   -------------------------------------------------------------------------- */
+.admin-nav-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.admin-nav-pills .nav-link,
+.nav-pills .nav-link {
+  border-radius: var(--admin-radius-pill) !important;
+  padding: 7px 16px !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  color: var(--admin-text-body) !important;
+  background: transparent !important;
+  transition: all 0.18s ease !important;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-nav-pills .nav-link:hover,
+.nav-pills .nav-link:hover {
+  background: var(--admin-bg-subtle) !important;
+  color: var(--admin-navy) !important;
+}
+
+.admin-nav-pills .nav-link.active,
+.nav-pills .nav-link.active {
+  background-color: var(--admin-green) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 12px rgba(22, 163, 74, 0.28) !important;
+}
+
+.admin-nav-pills .nav-link.active .badge,
+.nav-pills .nav-link.active .badge {
+  background-color: rgba(255, 255, 255, 0.25) !important;
+  color: #FFFFFF !important;
+}
+
+/* --------------------------------------------------------------------------
+   Progress Bars
+   -------------------------------------------------------------------------- */
+.progress {
+  height: 8px !important;
+  border-radius: var(--admin-radius-pill) !important;
+  background-color: var(--admin-bg-subtle) !important;
+  overflow: hidden;
+}
+
+.progress-bar {
+  background: linear-gradient(90deg, var(--admin-green), var(--admin-teal)) !important;
+  border-radius: var(--admin-radius-pill) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Pagination Controls
+   -------------------------------------------------------------------------- */
+.admin-pagination {
+  padding: 14px 22px;
+  border-top: 1px solid var(--admin-border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pagination {
+  gap: 4px;
+  margin-bottom: 0 !important;
+}
+
+.page-link {
+  border-radius: var(--admin-radius-sm) !important;
+  border: 1px solid var(--admin-border-light) !important;
+  color: var(--admin-navy) !important;
+  padding: 6px 12px !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  transition: all 0.18s ease !important;
+}
+
+.page-link:hover {
+  background-color: var(--admin-bg-subtle) !important;
+  border-color: rgba(11, 42, 91, 0.2) !important;
+}
+
+.page-item.active .page-link {
+  background-color: var(--admin-green) !important;
+  border-color: var(--admin-green) !important;
+  color: white !important;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.28) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Page Header Block & Dashboard Footer
+   -------------------------------------------------------------------------- */
+.admin-page-header {
+  background: #FFFFFF !important;
+  border: 1px solid var(--admin-border-light) !important;
+  border-radius: var(--admin-radius-lg) !important;
+  box-shadow: var(--admin-shadow-sm) !important;
+  padding: 18px 24px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-footer {
+  margin-top: auto;
+  padding: 16px 28px;
+  background-color: #FFFFFF !important;
+  border-top: 1px solid var(--admin-border-light) !important;
+  font-size: 0.8rem;
+  color: var(--admin-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile Drawer & Backdrop
+   -------------------------------------------------------------------------- */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(11, 42, 91, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1040;
+  transition: opacity 0.25s ease;
+}
+
+@media (max-width: 992px) {
+  #sidebar-wrapper,
+  .admin-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    height: 100vh;
+    transform: translateX(-285px);
+    z-index: 1050;
+    box-shadow: 10px 0 35px rgba(11, 42, 91, 0.15);
+  }
+
+  #wrapper.toggled #sidebar-wrapper,
+  #wrapper.toggled .admin-sidebar {
+    transform: translateX(0);
+  }
+
+  #page-content-wrapper {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+
+  .admin-topbar {
+    padding: 0 16px !important;
+  }
+
+  .admin-hero-banner {
+    padding: 20px 20px;
+  }
+
+  .admin-hero-title {
+    font-size: 1.25rem;
+  }
+}

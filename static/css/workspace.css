@@ -1,0 +1,312 @@
+/* ==============================================================================
+   UrbanVerse Workspace & Role Sidebar Styles
+   Collapsible, responsive role-based sidebar navigation and dashboard layout
+   ============================================================================== */
+
+.workspace-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Role Sidebar
+   -------------------------------------------------------------------------- */
+.workspace-sidebar {
+  width: 275px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1000;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  flex-shrink: 0;
+}
+
+.workspace-sidebar.collapsed {
+  width: 80px;
+}
+
+.sidebar-header {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sidebar-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.sidebar-role-pill {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.sidebar-collapse-btn {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--navy);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.sidebar-collapse-btn:hover {
+  background: rgba(11, 42, 91, 0.08);
+  color: var(--navy-dark);
+}
+
+.sidebar-menu {
+  list-style: none;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sidebar-nav-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 10px 12px 6px 12px;
+}
+
+.sidebar-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-body);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+}
+
+.sidebar-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--navy);
+}
+
+.sidebar-btn.active {
+  font-weight: 600;
+}
+
+/* Theme Active State Highlights */
+.theme-lavender .sidebar-btn.active {
+  background: var(--lavender);
+  color: var(--lavender-accent);
+}
+.theme-lavender .sidebar-btn.active i {
+  color: var(--lavender-accent);
+}
+
+.theme-sky .sidebar-btn.active {
+  background: var(--sky);
+  color: var(--sky-accent);
+}
+.theme-sky .sidebar-btn.active i {
+  color: var(--sky-accent);
+}
+
+.theme-mint .sidebar-btn.active {
+  background: var(--mint);
+  color: var(--mint-accent);
+}
+.theme-mint .sidebar-btn.active i {
+  color: var(--mint-accent);
+}
+
+.theme-peach .sidebar-btn.active {
+  background: var(--peach);
+  color: var(--peach-accent);
+}
+.theme-peach .sidebar-btn.active i {
+  color: var(--peach-accent);
+}
+
+.sidebar-btn-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-btn-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid var(--border-light);
+}
+
+/* Collapsed State Layout */
+.workspace-sidebar.collapsed .sidebar-btn-text,
+.workspace-sidebar.collapsed .sidebar-nav-title,
+.workspace-sidebar.collapsed .sidebar-brand-text,
+.workspace-sidebar.collapsed .sidebar-role-pill,
+.workspace-sidebar.collapsed .sidebar-footer-text {
+  display: none;
+}
+
+.workspace-sidebar.collapsed .sidebar-header {
+  padding: 18px 12px;
+  justify-content: center;
+}
+
+.workspace-sidebar.collapsed .sidebar-btn {
+  justify-content: center;
+  padding: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Main Workspace Area
+   -------------------------------------------------------------------------- */
+.workspace-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.workspace-topbar {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-light);
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  box-shadow: var(--shadow-sm);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.topbar-mobile-toggle {
+  display: none;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  cursor: pointer;
+  color: var(--navy);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.workspace-content {
+  padding: 36px 36px 80px 36px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Tab Panels */
+.workspace-tab-pane {
+  display: none;
+}
+
+.workspace-tab-pane.active {
+  display: block;
+  animation: fadeInPane 0.25s ease;
+}
+
+@keyframes fadeInPane {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Backdrop for Mobile Sidebar */
+.workspace-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 26, 56, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-normal);
+}
+
+.workspace-backdrop.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 992px) {
+  .workspace-sidebar {
+    position: fixed;
+    top: 0;
+    left: -290px;
+    height: 100vh;
+    box-shadow: 10px 0 35px rgba(11, 42, 91, 0.15);
+  }
+
+  .workspace-sidebar.mobile-open {
+    left: 0;
+  }
+
+  .topbar-mobile-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .workspace-topbar {
+    padding: 12px 18px;
+  }
+
+  .workspace-content {
+    padding: 24px 16px 60px 16px;
+  }
+}
+

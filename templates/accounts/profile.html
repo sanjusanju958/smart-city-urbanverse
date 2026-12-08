@@ -1,0 +1,103 @@
+{% extends "layouts/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}User Profile — UrbanVerse Smart City Platform{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'accounts:profile_edit' %}" class="btn btn-admin-primary">
+    <i data-lucide="pencil" style="width: 16px; height: 16px;"></i>
+    <span>Edit Profile</span>
+</a>
+<a href="{% url 'accounts:password_change' %}" class="btn btn-admin-secondary">
+    <i data-lucide="key-round" style="width: 16px; height: 16px;"></i>
+    <span>Change Password</span>
+</a>
+<a href="{% url 'accounts:role_redirect' %}" class="btn btn-admin-secondary">
+    <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+    <span>Dashboard</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4 py-2">
+    <!-- Profile Summary Card -->
+    <div class="col-12 col-md-5 col-lg-4">
+        <div class="admin-card h-100 text-center p-4">
+            <div class="d-inline-flex align-items-center justify-content-center mx-auto mb-3 rounded-circle fs-2 fw-bold text-white shadow-sm" style="width: 72px; height: 72px; background: linear-gradient(135deg, var(--admin-navy) 0%, var(--admin-sky-accent) 100%);">
+                {{ user.username|make_list|first|upper }}
+            </div>
+            <h2 class="h5 fw-bold mb-1" style="font-family: var(--admin-font-heading); color: var(--admin-navy);">{{ user.get_full_name|default:user.username }}</h2>
+            <p class="text-muted small mb-3">@{{ user.username }}</p>
+            <div class="mb-3">
+                <span class="badge-admin badge-admin-purple font-monospace px-3 py-1">
+                    👑 {{ user.get_role_display }}
+                </span>
+            </div>
+            <hr class="my-3" style="border-color: var(--admin-border-light);">
+            <div class="d-flex justify-content-between small text-muted mb-2">
+                <span>Account Status:</span>
+                <span class="badge-admin badge-admin-success">Active</span>
+            </div>
+            <div class="d-flex justify-content-between small text-muted mb-2">
+                <span>Staff Member:</span>
+                <span class="text-dark fw-semibold">{% if user.is_staff %}Yes{% else %}No{% endif %}</span>
+            </div>
+            <div class="d-flex justify-content-between small text-muted">
+                <span>Superuser Privileges:</span>
+                <span class="text-dark fw-semibold">{% if user.is_superuser %}Granted{% else %}Standard{% endif %}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Identity & Security Details Card -->
+    <div class="col-12 col-md-7 col-lg-8">
+        <div class="admin-card h-100">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">
+                    <i data-lucide="user-check" style="width: 18px; height: 18px; color: var(--admin-green);"></i>
+                    <span>Account &amp; Identity Details</span>
+                </h3>
+            </div>
+            <div class="admin-card-body p-4">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label text-muted small mb-1">Username</label>
+                        <div class="fw-semibold text-dark">{{ user.username }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label text-muted small mb-1">Email Address</label>
+                        <div class="fw-semibold text-dark">{{ user.email|default:"Not configured" }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label text-muted small mb-1">First Name</label>
+                        <div class="fw-semibold text-dark">{{ user.first_name|default:"—" }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label text-muted small mb-1">Last Name</label>
+                        <div class="fw-semibold text-dark">{{ user.last_name|default:"—" }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label text-muted small mb-1">Date Joined</label>
+                        <div class="text-dark">{{ user.date_joined|date:"F d, Y H:i" }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label text-muted small mb-1">Last Login</label>
+                        <div class="text-dark">{{ user.last_login|date:"F d, Y H:i"|default:"First login session" }}</div>
+                    </div>
+                </div>
+
+                <hr class="my-4" style="border-color: var(--admin-border-light);">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <i data-lucide="shield-check" style="width: 17px; height: 17px; color: var(--admin-sky-accent);"></i>
+                    <h4 class="h6 fw-bold mb-0 text-dark">Security Configuration</h4>
+                </div>
+                <p class="text-muted small mb-3">Your credentials are protected with PBKDF2 cryptographic hashing. Passwords should be changed periodically.</p>
+                <a href="{% url 'accounts:password_change' %}" class="btn btn-admin-primary btn-admin-sm">
+                    <i data-lucide="key-round" style="width: 15px; height: 15px;"></i>
+                    <span>Update Password</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
